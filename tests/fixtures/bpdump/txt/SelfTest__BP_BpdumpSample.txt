@@ -1,0 +1,66 @@
+# BP_BpdumpSample  (Blueprint)
+Asset: /Game/SelfTest/BP_BpdumpSample
+Parent class: Actor
+
+## Variables (3)
+- Health: real = 100.000000 [InstanceEditable]
+- Ammo: int = 30 [Replicated]
+- Targets: Array<Actor>
+
+## Components added in this Blueprint
+- Trigger (BoxComponent) under DefaultSceneRoot
+
+## Event graph: EventGraph  (26 nodes)
+
+  EVENT BeginPlay() (from Actor)
+    n1: Sequence()
+      [then_0]:
+        n2: KismetSystemLibrary::PrintString(InString=Concat_StrStr(A="Health ", B=Conv_DoubleToString(InDouble=Health)))
+      [then_1]:
+        n3: GameplayStatics::GetAllActorsOfClass(ActorClass=Character)
+        n4: ForEachLoop(Array=n3.OutActors)
+          [LoopBody]:
+            n5: Cast<Character>(Object=n4.Array Element)
+              [then]:
+                n6: KismetSystemLibrary::PrintString(InString="found a Character")
+          [Completed]:
+            n7: KismetSystemLibrary::PrintString(InString="done looking")
+
+  EVENT ActorBeginOverlap(OtherActor:Actor) (from Actor)
+    (nothing connected)
+
+  EVENT Tick(DeltaSeconds:real) (from Actor)
+    (nothing connected)
+
+  CUSTOM EVENT TakeHit(Amount:real)
+    n8: if (Greater_DoubleDouble(A=TakeHit.Amount, B=0))
+      [true]:
+        n9: ApplyDamage(Amount=TakeHit.Amount)
+        n10: if (n9.Dead)
+          [true]:
+            n11: K2_DestroyActor()
+          [false]:
+            n12: KismetSystemLibrary::PrintString(InString="still standing")
+      [false]:
+        → goto n12
+
+  CUSTOM EVENT ServerReload() [RPC Server Reliable]
+    n13: Ammo = 30
+
+  ON Trigger.OnComponentBeginOverlap(OverlappedComponent:PrimitiveComponent, OtherActor:Actor, OtherComp:PrimitiveComponent, OtherBodyIndex:int, bFromSweep:bool, SweepResult:HitResult)
+    n14: Cast<Character>(Object=Trigger.OnComponentBeginOverlap.OtherActor)
+      [then]:
+        n15: TakeHit(Amount=10)
+
+  Unreachable exec nodes (1): PrintString
+
+## Function: UserConstructionScript  (1 nodes)
+
+  FUNCTION UserConstructionScript()
+    (nothing connected)
+
+## Function: ApplyDamage  (7 nodes)
+
+  FUNCTION ApplyDamage(Amount:real)
+    n1: Health = Subtract_DoubleDouble(A=Health, B=arg.Amount)
+    n2: return (Dead=LessEqual_DoubleDouble(A=Health, B=0))

@@ -1,0 +1,25 @@
+Begin Object Class=/Script/Engine.SimpleConstructionScript Name="SimpleConstructionScript_0" ExportPath="/Script/Engine.SimpleConstructionScript'/Game/SelfTest/BP_BpdumpSample.BP_BpdumpSample_C:SimpleConstructionScript_0'"
+   Begin Object Class=/Script/Engine.SCS_Node Name="SCS_Node_0" ExportPath="/Script/Engine.SCS_Node'/Game/SelfTest/BP_BpdumpSample.BP_BpdumpSample_C:SimpleConstructionScript_0.SCS_Node_0'"
+   End Object
+   Begin Object Class=/Script/Engine.SCS_Node Name="SCS_Node_1" ExportPath="/Script/Engine.SCS_Node'/Game/SelfTest/BP_BpdumpSample.BP_BpdumpSample_C:SimpleConstructionScript_0.SCS_Node_1'"
+   End Object
+   Begin Object Name="SCS_Node_0" ExportPath="/Script/Engine.SCS_Node'/Game/SelfTest/BP_BpdumpSample.BP_BpdumpSample_C:SimpleConstructionScript_0.SCS_Node_0'"
+      ComponentClass="/Script/CoreUObject.Class'/Script/Engine.SceneComponent'"
+      ComponentTemplate="/Script/Engine.SceneComponent'BP_BpdumpSample_C:DefaultSceneRoot_GEN_VARIABLE'"
+      CategoryName=NSLOCTEXT("SCS", "Default", "Default")
+      ChildNodes(0)="/Script/Engine.SCS_Node'BP_BpdumpSample_C:SimpleConstructionScript_0.SCS_Node_1'"
+      VariableGuid=894750D8450E0CCD7AC390950DE72B21
+      InternalVariableName="DefaultSceneRoot"
+   End Object
+   Begin Object Name="SCS_Node_1" ExportPath="/Script/Engine.SCS_Node'/Game/SelfTest/BP_BpdumpSample.BP_BpdumpSample_C:SimpleConstructionScript_0.SCS_Node_1'"
+      ComponentClass="/Script/CoreUObject.Class'/Script/Engine.BoxComponent'"
+      ComponentTemplate="/Script/Engine.BoxComponent'BP_BpdumpSample_C:Trigger_GEN_VARIABLE'"
+      CategoryName=NSLOCTEXT("SCS", "Default", "Default")
+      VariableGuid=7E7268664B2BFA97F4BC70B9E0CB92BB
+      InternalVariableName="Trigger"
+   End Object
+   RootNodes(0)="/Script/Engine.SCS_Node'SCS_Node_0'"
+   AllNodes(0)="/Script/Engine.SCS_Node'SCS_Node_0'"
+   AllNodes(1)="/Script/Engine.SCS_Node'SCS_Node_1'"
+   DefaultSceneRootNode="/Script/Engine.SCS_Node'SCS_Node_0'"
+End Object

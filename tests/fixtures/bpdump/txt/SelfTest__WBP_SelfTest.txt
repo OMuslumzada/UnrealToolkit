@@ -1,0 +1,31 @@
+# WBP_SelfTest  (WidgetBlueprint)
+Asset: /Game/SelfTest/WBP_SelfTest
+Parent class: UserWidget
+
+## Widget tree (8 widgets)
+- Root : CanvasPanel var
+  - Panel : VerticalBox var
+    - Title : TextBlock Text="UETK self-test" var
+    - VolumeSlider : Slider 
+    - NameField : EditableTextBox 
+    - OptionBox : CheckBox 
+    - PressMeButton : Button 
+      - PressMeButtonText : TextBlock Text="Press me" var
+
+## Class defaults that differ from the parent class
+- bHasScriptImplementedTick = False
+- bHasScriptImplementedPaint = False
+
+## Event graph: EventGraph  (6 nodes)
+
+  EVENT PreConstruct(IsDesignTime:bool) (from UserWidget)
+    (nothing connected)
+
+  EVENT Construct() (from UserWidget)
+    (nothing connected)
+
+  EVENT Tick(MyGeometry:Geometry, InDeltaTime:real) (from UserWidget)
+    (nothing connected)
+
+  ON PressMeButton.OnClicked()
+    n1: SetText(Target=Title, InText="Pressed")

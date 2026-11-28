@@ -1,0 +1,2 @@
+# Fixtures are kept byte for byte as Unreal Engine wrote them (CRLF line ends included).
+tests/fixtures/** -text

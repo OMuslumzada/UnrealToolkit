@@ -9,8 +9,7 @@ holds small tasks that don't (tests of the engine-free code, CI, packaging, docs
 The open ones each have an issue: comment there to take one, so nobody else starts it
 ([CONTRIBUTING.md](CONTRIBUTING.md#finding-something-to-work-on)).
 
-**Next up.** With Unreal Engine: Unreal Insights, then the sample files N10 and N11 wait for. Without it: N23 to
-N30, left for new contributors.
+**Next up.** With Unreal Engine: Unreal Insights. Without it: N10, N11 and N23 to N30, left for new contributors.
 
 **How new features should work** (the same way `vfx` and `bpedit` already do):
 - An `editor/` Python helper, plus a `ue.py` command when it's useful from the shell.
@@ -173,8 +172,11 @@ The parts that don't need an engine are in section 4.
   exercises `validate --fix-redirectors` on a real redirector. Still open: the `--package` stage hasn't completed a
   run yet (the one attempt was stopped for memory, not by a failure); runs on 5.6 and 5.7 (VFX previews there are
   untried), deferred while 5.8 is the focus.
-- [ ] **Sample files for the engine-free tests** ([#19](https://github.com/zeagleee/UnrealToolkit/issues/19)): a CSV profiler capture (`ue.py perf run`) and a `bpdump` export of a
-  template project's Blueprints, with local paths scrubbed, in `tests/fixtures/`. N10 and N11 wait for these.
+- [x] **Sample files for the engine-free tests** ([#19](https://github.com/zeagleee/UnrealToolkit/issues/19)). Done
+  2026-11-28 on UE 5.8.3, in `tests/fixtures/` (its README says how each was made): a CSV profiler capture from the
+  self-test's PIE stage, and a `bpdump` export of Blueprints the toolkit makes itself rather than Epic's template
+  ones. `BP_BpdumpSample` (`tests/fixtures/bpdump/make_sample.py`) holds one of each thing `bpdump` condenses; making
+  it showed that components never reached the export (fixed).
 
 ### Going public (done 2026-11-24)
 - [x] MIT `LICENSE`.
@@ -235,11 +237,9 @@ imported outside it, except `editor/scenario.py`. Code in `uetk/` and `ue.py` is
   with `UETK_PROJECT`, and the error when there's none; `_engine_from_launcher_manifest` with a fake
   `LauncherInstalled.dat` (point `PROGRAMDATA` at a temp folder).
 - [ ] **N10. Tests for `uetk/perf.py`:** `parse_csv` (each row is a prefix of the header written at the end),
-  `summarize` and `format_compare`. Waits for the sample capture (section 3, "Tests";
-  [#19](https://github.com/zeagleee/UnrealToolkit/issues/19)).
-- [ ] **N11. Tests for `uetk/bpdump.py`:** `parse_t3d` and `condense` on exported Blueprints, compared with the
-  expected `.txt` output. Waits for the sample export (section 3, "Tests";
-  [#19](https://github.com/zeagleee/UnrealToolkit/issues/19)).
+  `summarize` and `format_compare`, on `tests/fixtures/perf/capture.csv`.
+- [ ] **N11. Tests for `uetk/bpdump.py`:** `parse_t3d`, `condense` and `condense_dir` on
+  `tests/fixtures/bpdump/raw/`, compared with the expected output in `tests/fixtures/bpdump/txt/`.
 - [ ] **N23. Tests for `uetk/build.py`** ([#11](https://github.com/zeagleee/UnrealToolkit/issues/11)):
   `_print_summary` on sample UBT output, `discover_test_prefixes` on `.cpp` files in a temp project, and `ubt_env`
   with and without a bundled .NET.

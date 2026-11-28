@@ -1,0 +1,3 @@
+Begin Object Class=/Script/EnhancedInput.InputMappingContext Name="IMC_SelfTest" ExportPath="/Script/EnhancedInput.InputMappingContext'/Game/SelfTest/Input/IMC_SelfTest.IMC_SelfTest'"
+   DefaultKeyMappings=(Mappings=((Action="/Script/EnhancedInput.InputAction'/Game/SelfTest/Input/IA_SelfTest.IA_SelfTest'",Key=K),(Action="/Script/EnhancedInput.InputAction'/Game/SelfTest/Input/IA_SelfTest.IA_SelfTest'",Key=Gamepad_FaceButton_Top)))
+End Object

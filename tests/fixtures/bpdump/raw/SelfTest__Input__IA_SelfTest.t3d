@@ -1,0 +1,3 @@
+Begin Object Class=/Script/EnhancedInput.InputAction Name="IA_SelfTest" ExportPath="/Script/EnhancedInput.InputAction'/Game/SelfTest/Input/IA_SelfTest.IA_SelfTest'"
+   ActionDescription=INVTEXT("UnrealToolkit self-test")
+End Object

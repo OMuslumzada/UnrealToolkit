@@ -1,0 +1,303 @@
+Begin Object Class=/Script/UMGEditor.WidgetBlueprint Name="WBP_SelfTest" ExportPath="/Script/UMGEditor.WidgetBlueprint'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest'"
+   Begin Object Class=/Script/Engine.EdGraph Name="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature" ExportPath="/Script/Engine.EdGraph'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature'"
+      Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature.K2Node_CallFunction_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_FunctionEntry Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature.K2Node_FunctionEntry_0'"
+      End Object
+   End Object
+   Begin Object Class=/Script/Engine.EdGraph Name="ExecuteUbergraph_WBP_SelfTest" ExportPath="/Script/Engine.EdGraph'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest'"
+      Begin Object Class=/Script/BlueprintGraph.K2Node_FunctionEntry Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_FunctionEntry_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0" ExportPath="/Script/BlueprintGraph.K2Node_VariableGet'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_VariableGet_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_CallFunction_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_ComponentBoundEvent Name="K2Node_ComponentBoundEvent_0" ExportPath="/Script/BlueprintGraph.K2Node_ComponentBoundEvent'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_ComponentBoundEvent_0'"
+      End Object
+   End Object
+   Begin Object Class=/Script/Engine.EdGraph Name="EventGraph" ExportPath="/Script/Engine.EdGraph'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph'"
+      Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0" ExportPath="/Script/BlueprintGraph.K2Node_VariableGet'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_VariableGet_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_CallFunction_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_ComponentBoundEvent Name="K2Node_ComponentBoundEvent_0" ExportPath="/Script/BlueprintGraph.K2Node_ComponentBoundEvent'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_ComponentBoundEvent_0'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_2" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_Event_2'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_1" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_Event_1'"
+      End Object
+      Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_Event_0'"
+      End Object
+   End Object
+   Begin Object Class=/Script/UMG.WidgetTree Name="WidgetTree" Archetype="/Script/UMG.WidgetTree'/Script/UMGEditor.Default__WidgetBlueprint:WidgetTree'" ExportPath="/Script/UMG.WidgetTree'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree'"
+      Begin Object Class=/Script/UMG.TextBlock Name="Title" ExportPath="/Script/UMG.TextBlock'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Title'"
+      End Object
+      Begin Object Class=/Script/UMG.Slider Name="VolumeSlider" ExportPath="/Script/UMG.Slider'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.VolumeSlider'"
+      End Object
+      Begin Object Class=/Script/UMG.EditableTextBox Name="NameField" ExportPath="/Script/UMG.EditableTextBox'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.NameField'"
+      End Object
+      Begin Object Class=/Script/UMG.CheckBox Name="OptionBox" ExportPath="/Script/UMG.CheckBox'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.OptionBox'"
+      End Object
+      Begin Object Class=/Script/UMG.CanvasPanel Name="Root" ExportPath="/Script/UMG.CanvasPanel'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Root'"
+         Begin Object Class=/Script/UMG.CanvasPanelSlot Name="CanvasPanelSlot_0" ExportPath="/Script/UMG.CanvasPanelSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Root.CanvasPanelSlot_0'"
+         End Object
+      End Object
+      Begin Object Class=/Script/UMG.TextBlock Name="PressMeButtonText" ExportPath="/Script/UMG.TextBlock'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.PressMeButtonText'"
+      End Object
+      Begin Object Class=/Script/UMG.VerticalBox Name="Panel" ExportPath="/Script/UMG.VerticalBox'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel'"
+         Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_0" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_0'"
+         End Object
+         Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_3" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_3'"
+         End Object
+         Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_2" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_2'"
+         End Object
+         Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_4" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_4'"
+         End Object
+         Begin Object Class=/Script/UMG.VerticalBoxSlot Name="VerticalBoxSlot_1" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_1'"
+         End Object
+      End Object
+      Begin Object Class=/Script/UMG.Button Name="PressMeButton" ExportPath="/Script/UMG.Button'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.PressMeButton'"
+         Begin Object Class=/Script/UMG.ButtonSlot Name="ButtonSlot_0" ExportPath="/Script/UMG.ButtonSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.PressMeButton.ButtonSlot_0'"
+         End Object
+      End Object
+   End Object
+   Begin Object Name="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature" ExportPath="/Script/Engine.EdGraph'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature'"
+      Begin Object Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature.K2Node_CallFunction_0'"
+         FunctionReference=(MemberName="ExecuteUbergraph_WBP_SelfTest",bSelfContext=True)
+         NodePosX=300
+         NodePosY=-2000
+         bIsIntermediateNode=True
+         NodeGuid=69D5857A974D3A47A8691AC35E2EB69B
+         CustomProperties Pin (PinId=60E5B32649F9313AB4B58C8AB662395E,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_FunctionEntry_0 ED1E55CA4BAA8600A4B1BAA012DF7D54,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=E19877BB4A89D0C2F728ED9439A755B5,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=1EDFF6C140DDF982EE0009BDDDCF2B6A,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="self",PinType.PinSubCategoryObject="/Script/UMG.WidgetBlueprintGeneratedClass'/Game/SelfTest/WBP_SelfTest.SKEL_WBP_SelfTest_C'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=0BE3D66A49E2481AC969C280C0DCFE9D,PinName="EntryPoint",PinType.PinCategory="int",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,DefaultValue="0",AutogeneratedDefaultValue="0",PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature.K2Node_FunctionEntry_0'"
+         CustomGeneratedFunctionName="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
+         FunctionReference=(MemberParent="/Script/CoreUObject.Package'/Script/UMG'",MemberName="OnButtonClickedEvent__DelegateSignature")
+         NodePosX=-200
+         NodePosY=-2000
+         bIsIntermediateNode=True
+         NodeGuid=4583F7CA2BA834D3916E067E7AB6A862
+         CustomProperties Pin (PinId=ED1E55CA4BAA8600A4B1BAA012DF7D54,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_CallFunction_0 60E5B32649F9313AB4B58C8AB662395E,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Schema="/Script/CoreUObject.Class'/Script/BlueprintGraph.EdGraphSchema_K2'"
+      Nodes(0)="/Script/BlueprintGraph.K2Node_FunctionEntry'K2Node_FunctionEntry_0'"
+      Nodes(1)="/Script/BlueprintGraph.K2Node_CallFunction'K2Node_CallFunction_0'"
+      GraphGuid=A5CE4D86403BABFDC5FDB09862F44203
+   End Object
+   Begin Object Name="ExecuteUbergraph_WBP_SelfTest" ExportPath="/Script/Engine.EdGraph'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest'"
+      Begin Object Name="K2Node_FunctionEntry_0" ExportPath="/Script/BlueprintGraph.K2Node_FunctionEntry'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_FunctionEntry_0'"
+         CustomGeneratedFunctionName="ExecuteUbergraph_WBP_SelfTest"
+         FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",MemberName="ExecuteUbergraph")
+         NodePosX=-2000
+         NodePosY=-2000
+         bIsIntermediateNode=True
+         NodeGuid=498666439BC633F3B40AB13F60DAC1C1
+         CustomProperties Pin (PinId=AA51D73B48337A93E2B9A28730C30AB3,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=CCF24D104A1AB027A896AB99A9929632,PinName="EntryPoint",PinToolTip="Entry Point\nInteger\n\nThe entry point to start code execution at.",Direction="EGPD_Output",PinType.PinCategory="int",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,DefaultValue="0",AutogeneratedDefaultValue="0",PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_VariableGet_0" ExportPath="/Script/BlueprintGraph.K2Node_VariableGet'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_VariableGet_0'"
+         VariableReference=(MemberName="Title",MemberGuid=64F4DC6C47369D2882137FA9E0B78CE3,bSelfContext=True)
+         NodePosY=1166
+         NodeGuid=3AC0A2A04B10AC7D1E4B0C8EB777DB84
+         CustomProperties Pin (PinId=50020C54483428D64AC698A8A862EAF6,PinName="Title",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_CallFunction_0 F37976A74A4AF30EF37DF8BFF3F99080,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=0FC3B5D846BD9C260E3EAEBAF27FECBD,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/UMG.WidgetBlueprintGeneratedClass'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest_C'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=True,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_CallFunction_0'"
+         FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",MemberName="SetText")
+         NodePosX=400
+         NodePosY=666
+         NodeGuid=CD20BC6E443F20BE6BD842964D34436C
+         CustomProperties Pin (PinId=8ACF8A8C473F4627AB5962B030CBB0C7,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_ComponentBoundEvent_0 7718C3D9439D646E1FA9819B230A0DE5,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=CA3F98D1408016E9366A238227ACB86B,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=F37976A74A4AF30EF37DF8BFF3F99080,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_VariableGet_0 50020C54483428D64AC698A8A862EAF6,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=13876BFC490070EEE0448D8A893A562F,PinName="InText",PinType.PinCategory="text",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,DefaultTextValue=NSLOCTEXT("", "8995572F49078E0E602B94B6C004284A", "Pressed"),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_ComponentBoundEvent_0" ExportPath="/Script/BlueprintGraph.K2Node_ComponentBoundEvent'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:ExecuteUbergraph_WBP_SelfTest.K2Node_ComponentBoundEvent_0'"
+         DelegatePropertyName="OnClicked"
+         DelegateOwnerClass="/Script/CoreUObject.Class'/Script/UMG.Button'"
+         ComponentPropertyName="PressMeButton"
+         EventReference=(MemberParent="/Script/CoreUObject.Package'/Script/UMG'",MemberName="OnButtonClickedEvent__DelegateSignature")
+         bInternalEvent=True
+         CustomFunctionName="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
+         NodePosY=666
+         NodeGuid=7A3674BF4BB0602C3C41A3829BDC2450
+         CustomProperties Pin (PinId=7C97292A4647BD524526989D47FFB91A,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(MemberParent="/Script/UMG.WidgetBlueprintGeneratedClass'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest_C'",MemberName="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=7718C3D9439D646E1FA9819B230A0DE5,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_CallFunction_0 8ACF8A8C473F4627AB5962B030CBB0C7,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Schema="/Script/CoreUObject.Class'/Script/BlueprintGraph.EdGraphSchema_K2'"
+      Nodes(0)="/Script/BlueprintGraph.K2Node_VariableGet'K2Node_VariableGet_0'"
+      Nodes(1)="/Script/BlueprintGraph.K2Node_CallFunction'K2Node_CallFunction_0'"
+      Nodes(2)="/Script/BlueprintGraph.K2Node_ComponentBoundEvent'K2Node_ComponentBoundEvent_0'"
+      Nodes(3)="/Script/BlueprintGraph.K2Node_FunctionEntry'K2Node_FunctionEntry_0'"
+      GraphGuid=1B4E1F83473A6713D762D497E886E623
+   End Object
+   Begin Object Name="EventGraph" ExportPath="/Script/Engine.EdGraph'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph'"
+      Begin Object Name="K2Node_VariableGet_0" ExportPath="/Script/BlueprintGraph.K2Node_VariableGet'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_VariableGet_0'"
+         VariableReference=(MemberName="Title",MemberGuid=64F4DC6C47369D2882137FA9E0B78CE3,bSelfContext=True)
+         NodePosY=1166
+         NodeGuid=3AC0A2A04B10AC7D1E4B0C8EB777DB84
+         CustomProperties Pin (PinId=50020C54483428D64AC698A8A862EAF6,PinName="Title",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_CallFunction_0 F37976A74A4AF30EF37DF8BFF3F99080,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=0FC3B5D846BD9C260E3EAEBAF27FECBD,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/UMG.WidgetBlueprintGeneratedClass'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest_C'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=True,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_CallFunction_0'"
+         FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",MemberName="SetText")
+         NodePosX=400
+         NodePosY=666
+         NodeGuid=CD20BC6E443F20BE6BD842964D34436C
+         CustomProperties Pin (PinId=8ACF8A8C473F4627AB5962B030CBB0C7,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_ComponentBoundEvent_0 7718C3D9439D646E1FA9819B230A0DE5,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=CA3F98D1408016E9366A238227ACB86B,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=F37976A74A4AF30EF37DF8BFF3F99080,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_VariableGet_0 50020C54483428D64AC698A8A862EAF6,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=13876BFC490070EEE0448D8A893A562F,PinName="InText",PinType.PinCategory="text",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,DefaultTextValue=NSLOCTEXT("", "8995572F49078E0E602B94B6C004284A", "Pressed"),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_ComponentBoundEvent_0" ExportPath="/Script/BlueprintGraph.K2Node_ComponentBoundEvent'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_ComponentBoundEvent_0'"
+         DelegatePropertyName="OnClicked"
+         DelegateOwnerClass="/Script/CoreUObject.Class'/Script/UMG.Button'"
+         ComponentPropertyName="PressMeButton"
+         EventReference=(MemberParent="/Script/CoreUObject.Package'/Script/UMG'",MemberName="OnButtonClickedEvent__DelegateSignature")
+         bInternalEvent=True
+         CustomFunctionName="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
+         NodePosY=666
+         NodeGuid=7A3674BF4BB0602C3C41A3829BDC2450
+         CustomProperties Pin (PinId=7C97292A4647BD524526989D47FFB91A,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(MemberParent="/Script/UMG.WidgetBlueprintGeneratedClass'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest_C'",MemberName="BndEvt__WBP_SelfTest_PressMeButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=7718C3D9439D646E1FA9819B230A0DE5,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,LinkedTo=(K2Node_CallFunction_0 8ACF8A8C473F4627AB5962B030CBB0C7,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_Event_2" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_Event_2'"
+         EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Tick")
+         bOverrideFunction=True
+         NodePosY=416
+         EnabledState=Disabled
+         bCommentBubblePinned=True
+         bCommentBubbleVisible=True
+         NodeComment="This node is disabled and will not be called.\nDrag off pins to build functionality."
+         NodeGuid=96ADFC40444CBBF9DD231B9F4D562AAF
+         CustomProperties Pin (PinId=0FECB36541677D5FE921DAAB5523DBAF,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Tick"),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=DE900C2241737B2AAAB9D99C9D8EE32E,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=6B894D884CAED15242B2A7B8A29130A6,PinName="MyGeometry",PinToolTip="My Geometry\nGeometry Structure\n\nThe space allotted for this widget",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategory="",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SlateCore.Geometry'",PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=9878EBFA4FD43142C73C428234651703,PinName="InDeltaTime",PinToolTip="In Delta Time\nFloat (single-precision)\n\nReal time passed since last tick",Direction="EGPD_Output",PinType.PinCategory="real",PinType.PinSubCategory="float",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,DefaultValue="0.0",AutogeneratedDefaultValue="0.0",PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_Event_1" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_Event_1'"
+         EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct")
+         bOverrideFunction=True
+         NodePosY=208
+         EnabledState=Disabled
+         bCommentBubblePinned=True
+         bCommentBubbleVisible=True
+         NodeComment="This node is disabled and will not be called.\nDrag off pins to build functionality."
+         NodeGuid=252F6FFA488477B7800122AF233FAAE1
+         CustomProperties Pin (PinId=A1647D824E0E9D2AD2023DAD98D87260,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct"),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=CFFE75734C9AB3AE8E1FF59369A0E473,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Begin Object Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph.K2Node_Event_0'"
+         EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="PreConstruct")
+         bOverrideFunction=True
+         EnabledState=Disabled
+         bCommentBubblePinned=True
+         bCommentBubbleVisible=True
+         NodeComment="This node is disabled and will not be called.\nDrag off pins to build functionality."
+         NodeGuid=1E6EDB6A44ABF483BC1A5DBED35E1A60
+         CustomProperties Pin (PinId=E5B8C740495F205634B236AC70B7AE59,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="PreConstruct"),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=F93D04FB40DD8F6B95DE9FBEECBCE590,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+         CustomProperties Pin (PinId=CF155D564FFF5B648AFD62B45A4AC6E0,PinName="IsDesignTime",PinToolTip="Is Design Time\nBoolean",Direction="EGPD_Output",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PinType.bSerializeAsSinglePrecisionFloat=False,DefaultValue="false",AutogeneratedDefaultValue="false",PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+      End Object
+      Schema="/Script/CoreUObject.Class'/Script/BlueprintGraph.EdGraphSchema_K2'"
+      Nodes(0)="/Script/BlueprintGraph.K2Node_Event'K2Node_Event_0'"
+      Nodes(1)="/Script/BlueprintGraph.K2Node_Event'K2Node_Event_1'"
+      Nodes(2)="/Script/BlueprintGraph.K2Node_Event'K2Node_Event_2'"
+      Nodes(3)="/Script/BlueprintGraph.K2Node_ComponentBoundEvent'K2Node_ComponentBoundEvent_0'"
+      Nodes(4)="/Script/BlueprintGraph.K2Node_CallFunction'K2Node_CallFunction_0'"
+      Nodes(5)="/Script/BlueprintGraph.K2Node_VariableGet'K2Node_VariableGet_0'"
+      bAllowDeletion=False
+      GraphGuid=6E7C390A4F0ECD6D7D3D23AB5BE1BED2
+   End Object
+   Begin Object Name="WidgetTree" ExportPath="/Script/UMG.WidgetTree'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree'"
+      Begin Object Name="Title" ExportPath="/Script/UMG.TextBlock'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Title'"
+         Text=INVTEXT("UETK self-test")
+         Slot="/Script/UMG.VerticalBoxSlot'WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_0'"
+         bIsVariable=True
+      End Object
+      Begin Object Name="VolumeSlider" ExportPath="/Script/UMG.Slider'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.VolumeSlider'"
+         Slot="/Script/UMG.VerticalBoxSlot'WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_3'"
+      End Object
+      Begin Object Name="NameField" ExportPath="/Script/UMG.EditableTextBox'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.NameField'"
+         Slot="/Script/UMG.VerticalBoxSlot'WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_2'"
+      End Object
+      Begin Object Name="OptionBox" ExportPath="/Script/UMG.CheckBox'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.OptionBox'"
+         Slot="/Script/UMG.VerticalBoxSlot'WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_4'"
+      End Object
+      Begin Object Name="Root" ExportPath="/Script/UMG.CanvasPanel'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Root'"
+         Begin Object Name="CanvasPanelSlot_0" ExportPath="/Script/UMG.CanvasPanelSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Root.CanvasPanelSlot_0'"
+            LayoutData=(Anchors=(Minimum=(X=0.500000,Y=0.500000),Maximum=(X=0.500000,Y=0.500000)),Alignment=(X=0.500000,Y=0.500000))
+            bAutoSize=True
+            Parent="/Script/UMG.CanvasPanel'WBP_SelfTest:WidgetTree.Root'"
+            Content="/Script/UMG.VerticalBox'WBP_SelfTest:WidgetTree.Panel'"
+         End Object
+         Slots(0)="/Script/UMG.CanvasPanelSlot'CanvasPanelSlot_0'"
+         bIsVariable=True
+      End Object
+      Begin Object Name="PressMeButtonText" ExportPath="/Script/UMG.TextBlock'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.PressMeButtonText'"
+         Text=INVTEXT("Press me")
+         Slot="/Script/UMG.ButtonSlot'WBP_SelfTest:WidgetTree.PressMeButton.ButtonSlot_0'"
+         bIsVariable=True
+      End Object
+      Begin Object Name="Panel" ExportPath="/Script/UMG.VerticalBox'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel'"
+         Begin Object Name="VerticalBoxSlot_0" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_0'"
+            Parent="/Script/UMG.VerticalBox'WBP_SelfTest:WidgetTree.Panel'"
+            Content="/Script/UMG.TextBlock'WBP_SelfTest:WidgetTree.Title'"
+         End Object
+         Begin Object Name="VerticalBoxSlot_3" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_3'"
+            Parent="/Script/UMG.VerticalBox'WBP_SelfTest:WidgetTree.Panel'"
+            Content="/Script/UMG.Slider'WBP_SelfTest:WidgetTree.VolumeSlider'"
+         End Object
+         Begin Object Name="VerticalBoxSlot_2" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_2'"
+            Parent="/Script/UMG.VerticalBox'WBP_SelfTest:WidgetTree.Panel'"
+            Content="/Script/UMG.EditableTextBox'WBP_SelfTest:WidgetTree.NameField'"
+         End Object
+         Begin Object Name="VerticalBoxSlot_4" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_4'"
+            Parent="/Script/UMG.VerticalBox'WBP_SelfTest:WidgetTree.Panel'"
+            Content="/Script/UMG.CheckBox'WBP_SelfTest:WidgetTree.OptionBox'"
+         End Object
+         Begin Object Name="VerticalBoxSlot_1" ExportPath="/Script/UMG.VerticalBoxSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_1'"
+            Padding=(Left=8.000000,Top=8.000000,Right=8.000000,Bottom=8.000000)
+            Parent="/Script/UMG.VerticalBox'WBP_SelfTest:WidgetTree.Panel'"
+            Content="/Script/UMG.Button'WBP_SelfTest:WidgetTree.PressMeButton'"
+         End Object
+         Slots(0)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_0'"
+         Slots(1)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_1'"
+         Slots(2)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_2'"
+         Slots(3)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_3'"
+         Slots(4)="/Script/UMG.VerticalBoxSlot'VerticalBoxSlot_4'"
+         Slot="/Script/UMG.CanvasPanelSlot'WBP_SelfTest:WidgetTree.Root.CanvasPanelSlot_0'"
+         bIsVariable=True
+      End Object
+      Begin Object Name="PressMeButton" ExportPath="/Script/UMG.Button'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.PressMeButton'"
+         Begin Object Name="ButtonSlot_0" ExportPath="/Script/UMG.ButtonSlot'/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:WidgetTree.PressMeButton.ButtonSlot_0'"
+            Parent="/Script/UMG.Button'WBP_SelfTest:WidgetTree.PressMeButton'"
+            Content="/Script/UMG.TextBlock'WBP_SelfTest:WidgetTree.PressMeButtonText'"
+         End Object
+         Slots(0)="/Script/UMG.ButtonSlot'ButtonSlot_0'"
+         Slot="/Script/UMG.VerticalBoxSlot'WBP_SelfTest:WidgetTree.Panel.VerticalBoxSlot_1'"
+      End Object
+      RootWidget="/Script/UMG.CanvasPanel'Root'"
+   End Object
+   WidgetVariableNameToGuidMap=(("Root", 88AB75A24EA2F0A25159B789A89A6F6F),("Panel", 4C30ABD9434318E3BC6AA5A848E99F60),("Title", 64F4DC6C47369D2882137FA9E0B78CE3),("PressMeButton", 1A1D30664D5196229AE4A19BD0A9851F),("PressMeButtonText", E8C131134E43FC98C364E0BF81DAA8CF),("NameField", 9D385F4F4CBB46279A5E0DB81784783F),("VolumeSlider", 0666F2F540D60AAE454070B448141066),("OptionBox", 7A5D507940EBCF492467D0981AA977FD))
+   bCanCallInitializedWithoutPlayerContext=True
+   WidgetTree="WidgetTree"
+   ParentClass="/Script/CoreUObject.Class'/Script/UMG.UserWidget'"
+   BlueprintSystemVersion=2
+   UbergraphPages(0)="/Script/Engine.EdGraph'EventGraph'"
+   GeneratedVariables(0)=(VarName="VolumeSlider",VarGuid=0666F2F540D60AAE454070B448141066,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.Slider'"),FriendlyName="VolumeSlider",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(1)=(VarName="Title",VarGuid=64F4DC6C47369D2882137FA9E0B78CE3,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'"),FriendlyName="Title",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(2)=(VarName="Root",VarGuid=88AB75A24EA2F0A25159B789A89A6F6F,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.CanvasPanel'"),FriendlyName="Root",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(3)=(VarName="PressMeButtonText",VarGuid=E8C131134E43FC98C364E0BF81DAA8CF,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.TextBlock'"),FriendlyName="PressMeButtonText",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(4)=(VarName="PressMeButton",VarGuid=1A1D30664D5196229AE4A19BD0A9851F,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.Button'"),FriendlyName="PressMeButton",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(5)=(VarName="Panel",VarGuid=4C30ABD9434318E3BC6AA5A848E99F60,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.VerticalBox'"),FriendlyName="Panel",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(6)=(VarName="OptionBox",VarGuid=7A5D507940EBCF492467D0981AA977FD,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.CheckBox'"),FriendlyName="OptionBox",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   GeneratedVariables(7)=(VarName="NameField",VarGuid=9D385F4F4CBB46279A5E0DB81784783F,VarType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/UMG.EditableTextBox'"),FriendlyName="NameField",PropertyFlags=562952101494812,MetaDataArray=((DataKey="Category",DataValue="WBP_SelfTest")))
+   LastEditedDocuments(0)=(EditedObjectPath="/Game/SelfTest/WBP_SelfTest.WBP_SelfTest:EventGraph")
+   GeneratedClass="/Script/UMG.WidgetBlueprintGeneratedClass'WBP_SelfTest_C'"
+   bLegacyNeedToPurgeSkelRefs=False
+   BlueprintGuid=DFEFFD274810DB774830648DF4B19490
+End Object
