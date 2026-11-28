@@ -5,7 +5,7 @@
 - **Where the export runs:** in the running editor when there is one, otherwise headless. Expect about a minute for 50 Blueprints.
 - **What it changes:** it loads, and so compiles, every Blueprint, and saves nothing.
 - **What it skips by default:** the template folders (Mannequins, LevelPrototyping, StarterContent) and the External Actors/Objects folders. Add more with `--skip /Game/SomePack`.
-- **Not yet tested:** level Blueprint export. The project it was first used on has no level Blueprints, so the lookup (`<map>.<map>:PersistentLevel.<map>`) hasn't been tried on a map that has one.
+- **Level Blueprints:** the lookup (`<map>.<map>:PersistentLevel.<map>`) finds them. `scripts/selftest.py` exports the First Person template's `Lvl_Shooter` one (UE 5.8, 2026-11-28), but that graph is empty, so condensing a level Blueprint that has nodes is still untried.
 
 **What each Blueprint's `.txt` holds** (the format is documented at the top of `uetk/bpdump.py`):
 - the parent class

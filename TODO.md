@@ -9,8 +9,8 @@ holds small tasks that don't (tests of the engine-free code, CI, packaging, docs
 The open ones each have an issue: comment there to take one, so nobody else starts it
 ([CONTRIBUTING.md](CONTRIBUTING.md#finding-something-to-work-on)).
 
-**Next up.** With Unreal Engine: `scripts/selftest.py` (section 3, "Tests"), then Unreal Insights, then the sample
-files N10 and N11 wait for. Without it: N23 to N30, left for new contributors.
+**Next up.** With Unreal Engine: Unreal Insights, then the sample files N10 and N11 wait for. Without it: N23 to
+N30, left for new contributors.
 
 **How new features should work** (the same way `vfx` and `bpedit` already do):
 - An `editor/` Python helper, plus a `ue.py` command when it's useful from the shell.
@@ -167,10 +167,12 @@ Bigger or more specialized, later:
 The parts that don't need an engine are in section 4.
 
 ### Tests
-- [ ] **`scripts/selftest.py`** (next): runs every command against an engine template project on a given engine
-  version and reports pass or fail. Run it on every supported version before a release. It also settles the untried
-  cases (VFX previews on 5.6 and 5.7, level Blueprint export), and would have caught `ueh.fix_redirectors` calling an
-  API Python doesn't have.
+- [x] **`scripts/selftest.py`.** Done 2026-11-28 on UE 5.8: 132 steps over every `ue.py` command (setup, headless,
+  a windowed editor, PIE, close, `ue.py net`) passed in one run from a fresh First Person project, in about 6 minutes
+  with a warm derived data cache. It found level Blueprint export working (the template has an empty one) and
+  exercises `validate --fix-redirectors` on a real redirector. Still open: the `--package` stage hasn't completed a
+  run yet (the one attempt was stopped for memory, not by a failure); runs on 5.6 and 5.7 (VFX previews there are
+  untried), deferred while 5.8 is the focus.
 - [ ] **Sample files for the engine-free tests** ([#19](https://github.com/zeagleee/UnrealToolkit/issues/19)): a CSV profiler capture (`ue.py perf run`) and a `bpdump` export of a
   template project's Blueprints, with local paths scrubbed, in `tests/fixtures/`. N10 and N11 wait for these.
 

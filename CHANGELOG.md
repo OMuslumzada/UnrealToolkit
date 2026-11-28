@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Self-test:** `python scripts/selftest.py` makes a project from an engine template and runs every `ue.py` command
+  against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
+  files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.
+- `ueh` imports in a `-game` process, which has no `EditorAssetLibrary`.
+
 ## 0.2.0 (2026-11-24)
 
 - Each GitHub release has the package's sdist and wheel attached (`pipx install <wheel URL>` works too), built by

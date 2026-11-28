@@ -56,7 +56,10 @@ runs all of this on Windows and Linux with Python 3.10 and 3.13 on every push an
 Before a pull request that touches the engine side:
 
 1. Make a project from a stock engine template (`scripts/new_from_template.py`), then `ue.py plugins install` and
-   `ue.py build`.
+   `ue.py build`. Or run `python scripts/selftest.py`: it makes one (in `<temp>/uetk-selftest`), then runs every
+   command against it headless, in a windowed editor, in PIE and in a `ue.py net` session, and reports each step as
+   passed or failed (`--stages` runs some of them, `--list` shows them all). A run took about 6 minutes on UE 5.8
+   with a warm derived data cache; with a cold one, the first editor start compiles shaders for much longer.
 2. Exercise the change in a running editor and headless, on every supported engine version you can (5.6, 5.7, 5.8). A
    C++ change must build on all of them; the engine's API differs between them (the feature pages in `docs/` note
    where).

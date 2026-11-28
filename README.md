@@ -280,7 +280,7 @@ cost and scalability, networking, online sessions, project setup, packaging, imp
 | `uetk/net.py` | system Python | `ue.py net`: game processes with their own bridges, session state, merged logs, `NetSession` for test scripts |
 | `uetk/plugins.py` | system Python | `ue.py plugins install/status`: copies the toolkit's plugins into a project; warns when a project's copy is out of date |
 | `uetk/bpdump.py` | system Python | `ue.py bpdump`: condenses exported Blueprints (T3D) into readable text |
-| `scripts/` | system Python | `new_from_template.py` (projects from engine templates), `gen_docs.py` (the generated reference pages), `net_smoke_test.py` |
+| `scripts/` | system Python | `new_from_template.py` (projects from engine templates), `selftest.py` (every command against a template project, pass or fail per step), `gen_docs.py` (the generated reference pages), `net_smoke_test.py` |
 | `tests/` | system Python | the engine-free tests: `python -m unittest discover -s tests` |
 | `docs/` | | feature guides, the generated command and helper references, agent instructions, Unreal Engine notes |
 | `skills/unreal-toolkit/` | | a Claude Code skill with the agent instructions |
