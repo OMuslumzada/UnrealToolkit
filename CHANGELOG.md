@@ -6,6 +6,8 @@
   against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
   files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.
 - `ueh` imports in a `-game` process, which has no `EditorAssetLibrary`.
+- `bpdump` lists the components a Blueprint adds, and what each is attached to. The export now includes the
+  construction script (`<name>.scs.t3d`), which belongs to the generated class, so the section was always empty.
 
 ## 0.2.0 (2026-11-24)
 

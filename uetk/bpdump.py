@@ -4,6 +4,7 @@ Input (written by `ueh.export_blueprints` in the editor), per asset in raw_dir:
   <name>.t3d         the Blueprint (or data asset / struct / enum)
   <name>.cdo.t3d     its class default object
   <name>.parent.t3d  the parent class's default object, so only overridden defaults are listed
+  <name>.scs.t3d     its construction script: the components it adds
   <name>.json        a data table
 Output in out_dir: <name>.txt per asset, the data-table .json files, and _index.txt.
 
@@ -583,14 +584,36 @@ def condense(t3d_path, cdo_path):
                                         (" = " + clip(default, 80)) if default else "",
                                         (" [" + ", ".join(flags) + "]") if flags else ""))
 
-    # components (SCS)
-    comps = [o for o in order if o.cls == "SCS_Node"]
-    if comps:
-        out.append("")
-        out.append("## Components added in this Blueprint")
-        for o in comps:
-            out.append("- %s (%s)%s" % (unq(o.get("InternalVariableName", "?")), short(o.get("ComponentClass", "?")),
-                                        (" under " + unq(o.get("ParentComponentOrVariableName"))) if o.get("ParentComponentOrVariableName") else ""))
+    # components: the construction script, in <name>.scs.t3d since it belongs to the generated class. AllNodes lists
+    # them; the DefaultSceneRoot it keeps for when nothing else is the root isn't one the Blueprint adds, so it only
+    # shows as a parent. A component under one added here is in that one's ChildNodes; one under an inherited
+    # component names it in ParentComponentOrVariableName.
+    scs_path = t3d_path[:-len(".t3d")] + ".scs.t3d"
+    scs_order = parse_t3d(scs_path)[1] if os.path.isfile(scs_path) else []
+    scs = next((o for o in scs_order if o.cls == "SimpleConstructionScript"), None)
+    if scs:
+        nodes = {short(o.path): o for o in scs_order if o.cls == "SCS_Node"}
+        names = {key: unq(o.get("InternalVariableName", "?")) for key, o in nodes.items()}
+        parents = {short(child): names[key] for key, o in nodes.items() for _, child in o.all("ChildNodes")}
+        default_root = short(scs.get("DefaultSceneRootNode", ""))
+        listed = []  # parents before their children
+
+        def visit(key):
+            if key in nodes and key not in listed:
+                listed.append(key)
+                for _, child in nodes[key].all("ChildNodes"):
+                    visit(short(child))
+        for _, ref in scs.all("RootNodes") + scs.all("AllNodes"):
+            visit(short(ref))
+        all_nodes = {short(v) for _, v in scs.all("AllNodes")}
+        added = [key for key in listed if key in all_nodes and key != default_root]
+        if added:
+            out.append("")
+            out.append("## Components added in this Blueprint")
+            for key in added:
+                under = unq(nodes[key].get("ParentComponentOrVariableName")) or parents.get(key)
+                out.append("- %s (%s)%s" % (names[key], short(nodes[key].get("ComponentClass", "?")),
+                                            (" under " + under) if under else ""))
 
     # widget tree
     wt = [o for o in order if ":WidgetTree." in o.path and o.cls and not o.cls.endswith("Slot")]
@@ -745,7 +768,7 @@ def condense_dir(raw_dir, out_dir):
             shutil.copyfile(os.path.join(raw_dir, fn), os.path.join(out_dir, fn))
             index.append("%-60s %-22s" % (fn[:-5], "DataTable (json)"))
             continue
-        if not fn.endswith(".t3d") or fn.endswith((".cdo.t3d", ".parent.t3d")):
+        if not fn.endswith(".t3d") or fn.endswith((".cdo.t3d", ".parent.t3d", ".scs.t3d")):
             continue
         base = fn[:-4]
         try:

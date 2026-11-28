@@ -10,7 +10,7 @@
 **What each Blueprint's `.txt` holds** (the format is documented at the top of `uetk/bpdump.py`):
 - the parent class
 - variables, with replication flags and defaults
-- components added in the Blueprint
+- components added in the Blueprint, and what each is attached to
 - **only the class defaults that differ from the parent class**
 - for widgets, the nested widget tree and property bindings
 - every graph as pseudo-code:

@@ -289,7 +289,8 @@ def _export_t3d(obj, filename):
 
 def export_blueprints(out_dir, roots=("/Game",), skip=()):
     """Export Blueprints, level Blueprints and data assets under `roots` to T3D/JSON in out_dir (for `ue.py bpdump`).
-    Per Blueprint: <name>.t3d, its CDO (<name>.cdo.t3d) and its parent class's CDO (<name>.parent.t3d).
+    Per Blueprint: <name>.t3d, its CDO (<name>.cdo.t3d), its parent class's CDO (<name>.parent.t3d) and, when it
+    has one, its construction script with the components it adds (<name>.scs.t3d).
     Data assets, structs and enums -> <name>.t3d; data tables -> <name>.json. skip: package-path prefixes.
     Loads (and so compiles) every Blueprint; saves nothing."""
     os.makedirs(out_dir, exist_ok=True)
@@ -315,10 +316,17 @@ def export_blueprints(out_dir, roots=("/Game",), skip=()):
             if gen:
                 _export_t3d(unreal.get_default_object(gen), base + ".cdo.t3d")
             with open(base + ".t3d", encoding="utf-8-sig", errors="replace") as f:
-                m = re.search(r"^\s*ParentClass=.*?'([^']+)'", f.read(), re.M)
+                text = f.read()
+            m = re.search(r"^\s*ParentClass=.*?'([^']+)'", text, re.M)
             parent = unreal.load_class(None, m.group(1)) if m else None
             if parent:
                 _export_t3d(unreal.get_default_object(parent), base + ".parent.t3d")
+            # The construction script (the components) belongs to the generated class, so the Blueprint's own export
+            # only names it: SimpleConstructionScript=".../SimpleConstructionScript'BP_X_C:SimpleConstructionScript_0'"
+            m = re.search(r"^\s*SimpleConstructionScript=.*?'([^']+)'", text, re.M)
+            scs = unreal.load_object(None, pkg + "." + m.group(1)) if m else None
+            if scs:
+                _export_t3d(scs, base + ".scs.t3d")
             report["blueprints"] += 1
         except Exception as exc:
             report["errors"].append([pkg, str(exc)])

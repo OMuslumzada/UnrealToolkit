@@ -105,7 +105,8 @@ T3D text of an object: every property incl. C++ UPROPERTYs and Blueprint variabl
 
 ```text
 Export Blueprints, level Blueprints and data assets under `roots` to T3D/JSON in out_dir (for `ue.py bpdump`).
-Per Blueprint: <name>.t3d, its CDO (<name>.cdo.t3d) and its parent class's CDO (<name>.parent.t3d).
+Per Blueprint: <name>.t3d, its CDO (<name>.cdo.t3d), its parent class's CDO (<name>.parent.t3d) and, when it
+has one, its construction script with the components it adds (<name>.scs.t3d).
 Data assets, structs and enums -> <name>.t3d; data tables -> <name>.json. skip: package-path prefixes.
 Loads (and so compiles) every Blueprint; saves nothing.
 ```
