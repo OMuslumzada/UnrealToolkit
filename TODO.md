@@ -236,9 +236,10 @@ imported outside it, except `editor/scenario.py`. Code in `uetk/` and `ue.py` is
 - [x] **N9. Tests for `uetk/project.py`:** Done 2026-11-24: `tests/test_project.py`. `_find_uproject` from a subfolder, with `--project` (a file or a folder),
   with `UETK_PROJECT`, and the error when there's none; `_engine_from_launcher_manifest` with a fake
   `LauncherInstalled.dat` (point `PROGRAMDATA` at a temp folder).
-- [ ] **N10. Tests for `uetk/perf.py`:** `parse_csv` (each row is a prefix of the header written at the end),
+- [ ] **N10. Tests for `uetk/perf.py`** ([#29](https://github.com/zeagleee/UnrealToolkit/issues/29)): `parse_csv` (each row is a prefix of the header written at the end),
   `summarize` and `format_compare`, on `tests/fixtures/perf/capture.csv`.
-- [ ] **N11. Tests for `uetk/bpdump.py`:** `parse_t3d`, `condense` and `condense_dir` on
+- [ ] **N11. Tests for `uetk/bpdump.py`** ([#30](https://github.com/zeagleee/UnrealToolkit/issues/30)): `parse_t3d`,
+  `condense` and `condense_dir` on
   `tests/fixtures/bpdump/raw/`, compared with the expected output in `tests/fixtures/bpdump/txt/`.
 - [ ] **N23. Tests for `uetk/build.py`** ([#11](https://github.com/zeagleee/UnrealToolkit/issues/11)):
   `_print_summary` on sample UBT output, `discover_test_prefixes` on `.cpp` files in a temp project, and `ubt_env`
