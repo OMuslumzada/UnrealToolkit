@@ -18,7 +18,8 @@ later runs reuse it (--fresh makes a new one). It then drives the project throug
     package   BuildCookRun of a Development build (only with --package; slow)
 
 Each step checks the exit code, the output and the files it should write. A step whose failure makes the rest of its
-stage meaningless (a build, the editor start) skips that stage and the stages that need it. The report goes to
+stage meaningless (a build, the editor start) skips that stage and the stages that need it. When the editor stops
+answering or exits (a GPU crash, say), the rest of the editor, pie and close stages is skipped. The report goes to
 <work>/reports/; the exit code is 0 when every step that ran passed.
 
 The content it makes lives in /Game/SelfTest and /Game/SelfTestHeadless, which each run deletes before it starts
@@ -59,6 +60,11 @@ DEFAULT_STAGES = [s for s in STAGES if s != "package"]
 # A stage is skipped when a stage it needs ran in this run and a gate step of it failed.
 NEEDS = {"headless": ["setup"], "editor": ["setup"], "pie": ["setup"], "close": ["editor"], "net": ["setup"],
          "package": ["setup"]}
+# The stages that drive the windowed editor. Once a step of one fails because the editor stopped answering or exited
+# (a GPU crash, a modal dialog), the rest of them is skipped: each step would wait out its timeout, minutes each.
+EDITOR_STAGES = ("editor", "pie", "close")
+EDITOR_DOWN = re.compile(r"The editor never picked the request up|The editor process exited while the request was "
+                         r"pending|The editor is not running")
 
 ROOT = "/Game/SelfTest"
 HEADLESS_ROOT = "/Game/SelfTestHeadless"
@@ -563,6 +569,7 @@ class Run:
                         PYTHONUTF8="1")
         self.results = []
         self.broken = set()  # stages with a failed gate
+        self.editor_down = None  # why the editor stages stopped, once the editor stopped answering
         self.last_output = ""
 
     # -- commands --------------------------------------------------------------------------------------------
@@ -667,6 +674,8 @@ class Run:
                 result = self.skip(step, f"the {blocked[0]} stage failed")
             elif step.stage in self.broken:
                 result = self.skip(step, "an earlier step of this stage that the rest needs failed")
+            elif step.stage in EDITOR_STAGES and self.editor_down:
+                result = self.skip(step, self.editor_down)
             elif [n for n in step.needs if not (self.project / n).exists()]:
                 result = self.skip(step, "needs " + ", ".join(n for n in step.needs if not (self.project / n).exists()))
             else:
@@ -674,6 +683,10 @@ class Run:
                 result = self.run_step(step)
                 if result["status"] == "FAIL" and step.gate:
                     self.broken.add(step.stage)
+                if (result["status"] == "FAIL" and step.stage in EDITOR_STAGES
+                        and EDITOR_DOWN.search(result["output"])):
+                    self.editor_down = (f"the editor stopped answering at {step.stage}: {step.name} "
+                                        f"(`ue.py crash` shows a crash)")
                 print(f"{result['status']}  {result['seconds']:.1f}s", flush=True)
                 if result["status"] == "FAIL" or self.args.verbose:
                     for problem in result["problems"]:
@@ -694,7 +707,8 @@ class Run:
             return
         say("Cleaning up: " + ", ".join(sorted({p['kind'] for p in running})) + " still running ...")
         self.ue(["net", "stop"], 120)
-        self.ue(["editor", "stop", "--discard"], 300)
+        if not self.editor_down:  # a frozen editor can't be asked to close
+            self.ue(["editor", "stop", "--discard"], 300)
         if self.running_processes():
             self.ue(["kill"], 120)
 

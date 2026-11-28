@@ -124,6 +124,51 @@ class PlanTest(unittest.TestCase):
             ast.parse(path.read_text(encoding="utf-8"), str(path))
 
 
+class ExecuteTest(unittest.TestCase):
+    """Run.execute with run_step faked: which steps run and which are skipped."""
+
+    def setUp(self):
+        self.tmp = TempDir()
+        self.addCleanup(self.tmp.cleanup)
+        self.run = object.__new__(selftest.Run)  # no engine lookup
+        self.run.project, self.run.results, self.run.broken, self.run.editor_down = self.tmp.path, [], set(), None
+        self.run.args = Namespace(verbose=False)
+        self.ran = []
+
+    def execute(self, steps, outcomes):
+        """outcomes: step name -> (status, output) for the steps that don't pass."""
+        def run_step(step):
+            self.ran.append(step.name)
+            status, output = outcomes.get(step.name, ("PASS", ""))
+            return {"stage": step.stage, "name": step.name, "status": status, "seconds": 0,
+                    "problems": [] if status == "PASS" else ["exit code 2, expected 0"], "output": output}
+        self.run.run_step = run_step
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.run.execute(steps, {s.stage for s in steps})
+        return {r["name"]: r["status"] for r in self.run.results}
+
+    def test_editor_that_stops_answering_skips_the_editor_stages(self):
+        steps = [selftest.Step(stage, name, [name]) for stage, name in
+                 [("pie", "pie start"), ("pie", "wait"), ("pie", "jump"), ("close", "save"), ("net", "net start")]]
+        hung = "error: Timed out after 34s. The editor never picked the request up (busy, or a modal dialog is open)"
+        status = self.execute(steps, {"wait": ("FAIL", hung)})
+        self.assertEqual(self.ran, ["pie start", "wait", "net start"])
+        self.assertEqual(status, {"pie start": "PASS", "wait": "FAIL", "jump": "SKIP", "save": "SKIP",
+                                  "net start": "PASS"})
+        self.assertIn("stopped answering at pie: wait", self.run.results[2]["problems"][0])
+
+    def test_other_failures_skip_nothing(self):
+        steps = [selftest.Step("pie", name, [name]) for name in ("wait", "jump")]
+        self.execute(steps, {"wait": ("FAIL", "output lacks /done after/")})
+        self.assertEqual(self.ran, ["wait", "jump"])
+        self.assertIsNone(self.run.editor_down)
+
+    def test_editor_not_running_outside_the_editor_stages_is_ignored(self):
+        steps = [selftest.Step("headless", "py", ["py"]), selftest.Step("editor", "info", ["info"])]
+        self.execute(steps, {"py": ("FAIL", "The editor is not running. Start it with `ue.py editor start`")})
+        self.assertEqual(self.ran, ["py", "info"])
+
+
 class ListTest(unittest.TestCase):
     def test_list_prints_the_steps(self):
         out = io.StringIO()
