@@ -9,7 +9,7 @@ holds small tasks that don't (tests of the engine-free code, CI, packaging, docs
 The open ones each have an issue: comment there to take one, so nobody else starts it
 ([CONTRIBUTING.md](CONTRIBUTING.md#finding-something-to-work-on)).
 
-**Next up.** With Unreal Engine: Unreal Insights. Without it: N10, N11 and N23 to N30, left for new contributors.
+**Next up.** With Unreal Engine: project settings (`ue.py config`, section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
 
 **How new features should work** (the same way `vfx` and `bpedit` already do):
 - An `editor/` Python helper, plus a `ue.py` command when it's useful from the shell.
@@ -108,14 +108,15 @@ material validator is off by default); checking only the files a commit changes;
   references, leftover redirectors, unused assets, oversized textures, optional naming rules.
 - JSON output, and a non-zero exit code on errors, so it can gate a commit hook or CI.
 
-### [ ] Unreal Insights: `ue.py trace`, `ue.py mem`
+### [x] Unreal Insights: `ue.py trace`, `ue.py mem`
 `perf run` gives medians, not which function caused a hitch.
 - [x] Start and stop a trace in the editor, PIE or a game process, with chosen channels. Done 2026-11-28 on UE 5.8:
   `ue.py trace` ([docs](docs/performance.md#traces-which-timer-in-which-frame)).
 - [x] Summarize it through Unreal Insights' command-line export: top timers, the worst frames and what ran in them.
   Insights' timer statistics export mixes every GPU queue into any thread, so the summary condenses its timing
   events export instead.
-- [ ] `ue.py mem`: `memreport -full` summarized (textures, meshes, top classes by count and size).
+- [x] `ue.py mem`: `memreport -full` summarized (textures, meshes, top classes by count and size). Done
+  2026-11-28 on UE 5.8 ([docs](docs/performance.md#memory-what-takes-it)), with `mem compare` for A/B.
 - [ ] Untried: 5.6 and 5.7 (the GPU queue names may differ: the summary picks the graphics queue by name, else the
   busiest), traces with the memory or loadtime channels, and a packaged game.
 

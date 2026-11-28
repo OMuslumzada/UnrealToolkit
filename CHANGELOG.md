@@ -6,6 +6,9 @@
   a `ue.py net` game process and summarizes it without opening Insights: frame times and waiting per thread (game,
   render, GPU), the timers with the most exclusive time, and where the time went in the slowest game frames
   ([Traces](docs/performance.md#traces-which-timer-in-which-frame)).
+- **Memory reports:** `ue.py mem run|summarize|compare|list` takes a `memreport -full` of the editor, PIE or a game
+  process and summarizes it: process and system memory, UObjects by class, GPU resources by name and the largest,
+  textures (by group, the largest, the uncompressed ones) and meshes ([Memory](docs/performance.md#memory-what-takes-it)).
 - **Self-test:** `python scripts/selftest.py` makes a project from an engine template and runs every `ue.py` command
   against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
   files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.

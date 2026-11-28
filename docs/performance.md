@@ -75,3 +75,47 @@ walk: 3.00 s (region 'uetk')
   GPU queue's timers to whichever thread is asked for. Its last log is `Saved/UnrealToolkit/trace/insights.log`.
 - Checked on UE 5.8.3 against a First Person template project (2026-11-28): PIE, the editor without PIE, and a
   `ue.py net` listen server.
+
+## Memory: what takes it
+
+`ue.py mem run [LABEL]` asks the running game (PIE, a `ue.py net` instance with `--instance`, or the editor world
+without PIE) for `memreport -full`, waits for the engine to write it (a frame or two later), keeps a copy in
+`Saved/UnrealToolkit/mem/<label>.memreport` and summarizes it.
+
+```
+ue.py mem run pie                                 # a second or two
+ue.py --instance server mem run server
+ue.py mem compare pie server                      # the headline numbers side by side
+ue.py mem summarize D:/Reports/device.memreport   # a report from anywhere (a device, a packaged game)
+ue.py mem list
+```
+
+```
+pie: WindowsEditor Development, 15.03 Seconds after start
+  process: 3763 MB physical (peak 3963), 8615 MB virtual; system: 13197 of 16094 MB used
+  objects: 51888, 81.6 MB, their resources 93.0 MB
+    class                                      count  objects MB  resources MB
+    Texture2D                                    160        0.21         34.10
+    ...
+  GPU resources: 4052 MB resident, 4703 MB transient
+    by name: Shadow 1285, Lumen 1241, Nanite 533, VirtualTexture 64.0, GPUScene 32.8, ...
+    largest: Nanite.StreamingManager.ClusterPageData 528, Shadow.Virtual.PhysicalPagePool 512 x2, ...
+  textures: 173, 60.5 MB in memory (104 MB on disk)
+    by group: World 38.2, UI 12.1, Skybox 3.6, Character 2.8, ...
+    /Engine/MapTemplates/Sky/DaylightAmbientCubemap                          16.06 MB    512x512 PF_FloatRGBA  uncompressed
+    ...
+    uncompressed: 78 textures, 47.5 MB in memory
+  static meshes: 44, 4.4 MB of resources; largest: EditorShaderBall 1.67, ...
+```
+
+- **What each part is.** Process and system memory (`Mem FromReport`); UObjects by class, with the memory of the
+  objects and of their resources (`obj list -resourcesizesort`); GPU resources by name prefix and the largest ones
+  (`rhi.DumpResourceMemory`, `rhi.dumpresourcememory summary name=...`; "x2" is the same resource for two views, the
+  editor's and PIE's); textures by group, the largest in memory and the uncompressed ones (`ListTextures`); static and
+  skeletal meshes by resource size.
+- **Compare resident GPU memory, not transient.** Transient memory is the render graph's pool for the frame: two
+  reports a second apart differed by 25% there and by under 0.5% everywhere else.
+- **In the editor** the report counts the editor's own objects, meshes and textures (editor gizmos, Slate fonts,
+  thumbnails) and the editor viewport's GPU resources; the summary says so. A `ue.py net` game process has none of
+  them.
+- Checked on UE 5.8.3 against a First Person template project (2026-11-28): PIE and a `ue.py net` listen server.

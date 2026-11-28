@@ -12,9 +12,10 @@ later runs reuse it (--fresh makes a new one). It then drives the project throug
     headless  py, import, validate, bpdump and test in a headless editor
     editor    a windowed editor: materials, input, Blueprints, widgets, VFX, renders, validate, bpdump, import,
               a trace, Live Coding, build --restart
-    pie       Play-In-Editor: forced keys and mouse, input contexts, a menu driven with `ui`, spawning, perf, trace
+    pie       Play-In-Editor: forced keys and mouse, input contexts, a menu driven with `ui`, spawning, perf, trace, mem
     close     save, editor stop, kill
-    net       a `ue.py net` listen server and client, scripts/net_smoke_test.py, a trace of the server
+    net       a `ue.py net` listen server and client, scripts/net_smoke_test.py, a trace and a memreport of the
+              server
     package   BuildCookRun of a Development build (only with --package; slow)
 
 Each step checks the exit code, the output and the files it should write. A step whose failure makes the rest of its
@@ -372,6 +373,10 @@ f'turned {abs(y1 - y0):.0f} degrees'
     add(s, "trace summarize", ["trace", "summarize", "selftest-pie", "--top", "3", "--frames", "1"],
         expect=(r"game thread \(GameThread\)",))
     add(s, "trace list", ["trace", "list"], expect=(r"^selftest-pie .* MB  game thread", r"^selftest-editor "))
+    add(s, "mem run", ["mem", "run", "selftest-pie"], expect=(r"^selftest-pie: ", r"process: \d+ MB physical",
+                                                               r"objects: \d+", r"textures: \d+"))
+    add(s, "mem summarize", ["mem", "summarize", "selftest-pie", "--top", "3"], expect=(r"objects: \d+",))
+    add(s, "mem list", ["mem", "list"], expect=(r"^selftest-pie .* process \d+ MB",))
     add(s, "pie stop", ["pie", "stop"], expect=(r"PIE stopped",))
     add(s, "snapshot status (protect)", ["snapshot", "status"], expect=(r"restored",))
 
@@ -400,6 +405,9 @@ f'turned {abs(y1 - y0):.0f} degrees'
     add(s, "log (client)", ["--instance", "client1", "log", "--tail", "5"], expect=(r"^# ",))
     add(s, "trace run (server)", ["--instance", "server", "trace", "run", "selftest-server", "--seconds", "1",
                                   "--settle", "0"], expect=(r"game thread \(GameThread\)",))
+    add(s, "mem run (server)", ["--instance", "server", "mem", "run", "selftest-server"],
+        expect=(r"process: \d+ MB physical",))
+    add(s, "mem compare", ["mem", "compare", "selftest-pie", "selftest-server"], expect=(r"^process physical ",))
     add(s, "net stop", ["net", "stop"])
     add(s, "net status (stopped)", ["net", "status"], expect=(r"No net session",))
 

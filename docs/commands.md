@@ -17,7 +17,8 @@ Editor         editor start|stop|restart|status, kill, windows, screenshot
 In-editor      py (Python in the live editor or --headless; scenarios with `yield` waits), wait, exec, pie, save
 Input          press KEY [--hold s], mouse DX DY [--for s] (Enhanced Input forcing: triggers and modifiers run)
 Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game);
-               trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames)
+               trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames);
+               mem run|summarize|compare|list (memreport: process, objects by class, GPU, textures, meshes)
 State          snapshot save|restore|status (pie start --protect, editor start --no-throttle restore themselves)
 Diagnostics    info, log, crash, bridge install|uninstall|status
 Review         bpdump (every Blueprint as readable text: variables, defaults, widget tree, event flows)
@@ -58,6 +59,7 @@ ue.py [--version] [--project PROJECT] [--instance INSTANCE] COMMAND ...
 - [`render`](#render): offscreen PNG of a camera view, PIE camera, actor, asset or UMG widget (UETKEditor plugin; the editor needn't be in front and nothing changes)
 - [`net`](#net): multiplayer session as separate game processes (listen/dedicated server + clients), each with its own bridge: `ue.py --instance client1 py ...`
 - [`perf`](#perf): frame times of the running game (PIE or --instance) from the CSV profiler: run [LABEL], compare A B, list
+- [`mem`](#mem): a memory report (memreport -full) of the editor, PIE or a game process (--instance), summarized: process memory, objects by class, GPU resources, textures, meshes. run [LABEL], summarize LABEL\|PATH, compare A B, list
 - [`trace`](#trace): Unreal Insights traces of the editor, PIE or a game process (--instance), summarized: frame times per thread, the heaviest timers, the slowest frames. run [LABEL], start [LABEL], stop, summarize LABEL\|PATH, list, open LABEL\|PATH
 - [`press`](#press): press a key in the running game through Enhanced Input's mappings (Hold/Tap triggers and modifiers run; the OS keyboard isn't touched)
 - [`mouse`](#mouse): move the mouse in the running game: (dx, dy) per frame through the mappings
@@ -294,6 +296,20 @@ ue.py perf {run,compare,list} [labels ...] [--seconds SECONDS] [--settle SETTLE]
 | `--settle` SETTLE | run: seconds to wait after the --exec commands first Default: `2.0`. |
 | `--exec` EXEC | run: console command before measuring (repeatable), e.g. 'r.ScreenPercentage 75'. Cvars stay set until changed back Repeatable. |
 | `--stats` STATS | run: more CSV columns to report (substring match), e.g. Physics Net |
+
+### mem
+
+a memory report (memreport -full) of the editor, PIE or a game process (--instance), summarized: process memory, objects by class, GPU resources, textures, meshes. run [LABEL], summarize LABEL|PATH, compare A B, list
+
+```text
+ue.py mem {run,summarize,compare,list} [labels ...] [--top TOP]
+```
+
+| Argument | Description |
+|---|---|
+| `action` | One of: `run`, `summarize`, `compare`, `list`. |
+| `labels` | run: a label for the saved report (default mem-HHMMSS); summarize: a label or a .memreport path; compare: two labels |
+| `--top` TOP | rows per list (default 10) |
 
 ### trace
 

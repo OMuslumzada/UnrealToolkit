@@ -8,7 +8,8 @@ Editor         editor start|stop|restart|status, kill, windows, screenshot
 In-editor      py (Python in the live editor or --headless; scenarios with `yield` waits), wait, exec, pie, save
 Input          press KEY [--hold s], mouse DX DY [--for s] (Enhanced Input forcing: triggers and modifiers run)
 Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game);
-               trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames)
+               trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames);
+               mem run|summarize|compare|list (memreport: process, objects by class, GPU, textures, meshes)
 State          snapshot save|restore|status (pie start --protect, editor start --no-throttle restore themselves)
 Diagnostics    info, log, crash, bridge install|uninstall|status
 Review         bpdump (every Blueprint as readable text: variables, defaults, widget tree, event flows)
@@ -390,6 +391,41 @@ def cmd_perf(p, args):
     path = perf.save(p, summary)
     print(perf.format_summary(summary))
     print(f"saved {path}")
+    return 0
+
+
+def cmd_mem(p, args):
+    from uetk import mem
+    if args.action == "list":
+        for path in sorted(mem.out_dir(p).glob("*.json"), key=lambda f: f.stat().st_mtime):
+            s = json.loads(path.read_text(encoding="utf-8"))
+            physical = s.get("memory", {}).get("process_physical", {}).get("used")
+            gpu = (s.get("gpu") or {}).get("resident_mb")
+            print(f"{s['label']:24} {s['taken']}  process {physical if physical is None else round(physical)} MB  "
+                  f"GPU {gpu if gpu is None else round(gpu)} MB")
+        return 0
+    if args.action == "compare":
+        if len(args.labels) != 2:
+            raise ToolkitError("`mem compare` takes two labels (or .json paths)")
+        print(mem.format_compare(mem.load(p, args.labels[0]), mem.load(p, args.labels[1])))
+        return 0
+    if args.action == "summarize":
+        if len(args.labels) != 1:
+            raise ToolkitError("`mem summarize` takes one label or .memreport path")
+        label, path = mem.resolve(p, args.labels[0])
+        print(mem.format_summary(mem.summarize(p, path, label, args.top)))
+        return 0
+    label = (args.labels[0] if args.labels else None) or time.strftime("mem-%H%M%S")
+    command = "memreport -full"
+    resp = Bridge(p).call(mem.SCENARIO.format(command=command), timeout=420)
+    if not resp["ok"]:
+        return _print_response(resp, "errors")
+    notes = {"command": command, "instance": p.instance}
+    if not p.instance:
+        notes["editor"] = ("taken in the editor: it counts the editor's own objects, meshes and textures too. A game "
+                           "process (`ue.py net start`, then --instance) has none of them")
+    summary = mem.summarize(p, resp["result"], label, args.top, notes=notes)
+    print(mem.format_summary(summary))
     return 0
 
 
@@ -1032,6 +1068,15 @@ def build_parser():
                                                      "'r.ScreenPercentage 75'. Cvars stay set until changed back")
     s.add_argument("--stats", nargs="+", help="run: more CSV columns to report (substring match), e.g. Physics Net")
     s.set_defaults(fn=cmd_perf)
+
+    s = sub.add_parser("mem", help="a memory report (memreport -full) of the editor, PIE or a game process (--instance), "
+                                   "summarized: process memory, objects by class, GPU resources, textures, meshes. "
+                                   "run [LABEL], summarize LABEL|PATH, compare A B, list")
+    s.add_argument("action", choices=["run", "summarize", "compare", "list"])
+    s.add_argument("labels", nargs="*", help="run: a label for the saved report (default mem-HHMMSS); summarize: a "
+                                             "label or a .memreport path; compare: two labels")
+    s.add_argument("--top", type=int, default=10, help="rows per list (default 10)")
+    s.set_defaults(fn=cmd_mem)
 
     s = sub.add_parser("trace", help="Unreal Insights traces of the editor, PIE or a game process (--instance), "
                                      "summarized: frame times per thread, the heaviest timers, the slowest frames. "
