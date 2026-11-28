@@ -25,6 +25,103 @@ ue.py perf list
 - In that background PIE editor, `RenderThreadTime` (and its critical path) was 0 in every frame; the summary says so
   when it happens.
 
+## Tours: a standalone game, view by view
+
+`perf run` measures PIE, where the editor shares the game thread and the GPU. `ue.py perf tour [LABEL]` starts the
+game on its own (`UnrealEditor.exe <project> <map> -game -windowed`), at a real resolution, and visits a list of
+views. In each view it:
+
+1. moves the player's pawn there and turns the view (or leaves it where the game started it);
+2. waits `--settle` seconds (4), then records the CSV profiler and the frame times for `--seconds` (6);
+3. runs `ProfileGPU` once and reads the pass tree of the graphics queue out of the game's log;
+4. takes a screenshot (`HighResShot`), so you can see what was measured.
+
+Before the first view it waits `--warmup` seconds (20) after the map loads, for streaming and shader compiles, then
+turns off v-sync and the frame cap and runs the `--exec` commands. The game quits by itself when the tour is done.
+
+```
+ue.py perf tour base --map /Game/Maps/Main --views views.json
+ue.py perf tour half --map /Game/Maps/Main --views views.json --exec "r.ScreenPercentage 50"
+ue.py perf compare base half        # per view: frame, game, render, GPU medians; the GPU passes that moved most
+```
+
+`views.json` lists the views; a view without `location` is where the player starts, a `z` of `null` stands the pawn
+on the ground below `x, y`, and `rotation` is `[pitch, yaw]`:
+
+```json
+[
+  {"name": "start"},
+  {"name": "back", "rotation": [0, 180]},
+  {"name": "yard", "location": [2400, -300, null], "rotation": [-5, 90]}
+]
+```
+
+```
+tour base2: 2 view(s) of /Game/FirstPerson/Lvl_FirstPerson at 1280x720, UE 5.6.1 (CL 44394996)
+  view             frames    frame      p95      max hitch     game   render      GPU
+  start              1102     5.41     6.11     9.92     0     3.42     5.43     4.95
+  back                954     5.84     8.97    26.04     0     3.44     5.71     5.30
+  (ms: frame times from the game's ticks, median / p95 / max; hitch = frames over 33.3 ms; game, render and GPU are CSV profiler medians)
+  start: GPU passes, most exclusive time (Graphics 0, frame 4.61 ms)
+      0.874  VolumetricCloud
+      0.639  TemporalSuperResolution(sg.AntiAliasingQuality=3) 1280x720 -> 1280x720
+      0.351  LumenReflections
+      ...
+  note: a -game run of the editor binary (Development, with editor-only code loaded): not Shipping numbers
+  note: compare only tours run back to back: the same machine drifted by ~1.5 ms a view within an hour (a laptop warming up)
+```
+
+`perf compare` of two tours (here `--exec "r.ScreenPercentage 50"` against the one above):
+
+```
+view             median ms         base2       half     delta       %
+back             frame              5.84       8.83     +3.00  +51.3%
+                 game thread        3.44       2.97     -0.48  -13.9%
+                 render             5.71       5.03     -0.68  -11.9%
+                 GPU                5.30       3.86     -1.44  -27.2%
+                     1.112 ->   0.507 (-0.605)  VolumetricCloud
+                     0.576 ->   0.000 (-0.576)  Capture Volumetric Cloud Face=#
+                     0.640 ->   0.400 (-0.240)  TemporalSuperResolution(sg.AntiAliasingQuality=#) #x# -> #x#
+```
+
+Passes are matched by their path from the root with the numbers in it ignored (`#`), since frame numbers and counts
+in pass names change from run to run. In this run the frame got slower while the game thread, render thread and GPU
+all got faster: on a laptop GPU, a lighter load can drop the clocks. Read the thread and GPU medians, not only the
+frame.
+
+- **Where things go.** The summary is `Saved/UnrealToolkit/perf/<label>.json` (`"kind": "tour"`, next to `perf run`'s,
+  so `perf list` and `perf compare` read both kinds). `Saved/UnrealToolkit/perf/<label>.tour/` holds the spec the
+  game read, its `results.json` (raw frame times per view), the game's log (`game.log`, with every ProfileGPU table)
+  and `shots/<view>.png`. Each view's CSV stays in `Saved/Profiling/CSV/`.
+- **Tour or trace.** A tour says how heavy each place is, and which GPU passes make it so, in a process with no
+  editor in it. When one view's frame is slow on the CPU, `ue.py trace` ([below](#traces-which-timer-in-which-frame))
+  says which timers take the time and what ran in the slowest frames.
+- **Needs** the Python Editor Script Plugin enabled in the project (the in-game half, `editor/perf_tour.py`, runs
+  through the `py` console command; `ue.py plugins install` turns it on), and a pawn the game spawns for the player.
+  `--args` passes more command-line arguments to the game (`-dx11`, `-NoSound`, ...).
+- Checked on UE 5.6.1 against a First Person template project (2026-11-29), and on a UE 5.6 game for a few weeks
+  before that as project scripts. Not yet on 5.7 or 5.8: the ProfileGPU table is the format 5.6 introduced; if a later
+  version changes it, the summary says "no ProfileGPU table found" for each view and the frame times still work.
+
+### What tripped up the first version
+
+- **Compare only tours run back to back.** On a laptop, every view got about 1.5 ms slower within an hour as the
+  machine warmed up: a baseline from the morning says nothing about a change in the afternoon. Run A, B, A again if
+  the change is small. The output says so.
+- **Let each view settle.** Right after a teleport, streaming, Lumen's caches and the virtual shadow map pages catch
+  up for a second or two, and the first frames are slower. Hence `--settle` before each view and `--warmup` before
+  the first.
+- **A `-game` run of the editor binary is not Shipping.** It is a Development build with the editor's modules loaded
+  (and the Python plugin running the tour): CPU numbers in particular are higher than in a packaged game. Use it to
+  compare views and changes, not as the game's final frame rate. The output says so.
+- **ProfileGPU opens a window.** Outside the editor, `ProfileGPU` opens the GPU Visualizer as a Slate window, which
+  then draws every frame: the template's second view measured 8.93 ms instead of 5.84, with a "SlateUI Title = ...
+  Visualizer" pass in its tree. The tour sets `r.ProfileGPU.ShowUI 0`.
+- **ProfileGPU is one frame.** The pass tree is a single frame, so a pass that varies (a capture every few frames, a
+  cache update) can look heavier or lighter than it is; the CSV medians cover all the frames of the view.
+- **Commas.** The tour runs through `-ExecCmds`, which splits at commas, so an `--exec` command or a toolkit path
+  with a comma is refused before the game starts.
+
 ## Traces: which timer, in which frame
 
 `perf run` gives medians. `ue.py trace` records an Unreal Insights trace and reads it back without opening Insights,

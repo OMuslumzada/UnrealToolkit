@@ -71,6 +71,7 @@ with the editor's rights (your files, network, project). It's meant for your own
 | Regenerate VS solution / package | `ue.py genproject`, `ue.py package --config Shipping` (Shipping skips the ~200 MB `.pdb`: `-nodebuginfo`) |
 | New C++ project from an engine template, no editor UI | `python scripts/new_from_template.py <engine_root> TP_FirstPerson <dest> <Name> 5.8` (follows the template's `TemplateDefs.ini`: renames, content packs, class redirects). Then set the renderer settings before the first editor launch |
 | Frame times / A-B a change | `ue.py perf run base`, `perf run b --exec "r.ShadowQuality 0"`, `perf compare base b` ([Performance runs](docs/performance.md)) |
+| How heavy each place in a map is, in a standalone game: frame times, the GPU passes, a screenshot per view | `ue.py perf tour base --map /Game/Maps/Main --views views.json`, `perf compare base b` ([Tours](docs/performance.md#tours-a-standalone-game-view-by-view)) |
 | Which timers take the time on each thread; what ran in the slowest frames (Unreal Insights) | `ue.py trace run walk --seconds 3`, `trace start` ... `trace stop`, `trace summarize walk`, `trace open walk` ([Traces](docs/performance.md#traces-which-timer-in-which-frame)) |
 | What takes the memory: process, objects by class, GPU resources, textures, meshes (memreport) | `ue.py mem run pie`, `mem compare a b`, `mem summarize device.memreport` ([Memory](docs/performance.md#memory-what-takes-it)) |
 | Real key/mouse input in PIE or a net instance (triggers and modifiers run) | `ue.py press R --hold 0.6`, `ue.py press E`, `ue.py mouse 5 -3 --for 0.5`; `yield from ueh.press(...)` in scenarios |
@@ -268,6 +269,7 @@ cost and scalability, networking, online sessions, project setup, packaging, imp
 | `uetk/state.py` | system Python | snapshots (`snapshot`, `pie --protect`) and the `--no-throttle` setting |
 | `editor/init_unreal.py` | UnrealEditor | starts the bridge when this folder is on `UE_PYTHONPATH` |
 | `editor/headless_runner.py` | UnrealEditor-Cmd | entry script for `ue.py py --headless` |
+| `editor/perf_tour.py` | a `-game` process | the in-game half of `ue.py perf tour`: visits the views, records CSV, frame times, ProfileGPU, screenshots |
 | `plugin/UETKVfx` | UnrealEditor (C++ plugin, copied into projects) | Niagara authoring, stack dumps, offscreen previews (`unreal.UETKVfxLibrary`) |
 | `editor/bpedit.py` | UnrealEditor | Blueprint graph editing on top of `unreal.UETKBlueprintLibrary` |
 | `editor/mat.py` | UnrealEditor | materials from expression specs, reading them back (`unreal.UETKMaterialLibrary`), instances, functions |
@@ -279,6 +281,7 @@ cost and scalability, networking, online sessions, project setup, packaging, imp
 | `editor/validate.py` | UnrealEditor (or headless) | `ue.py validate`: Data Validation, Blueprint compiles, references, redirectors, textures, map check, unused assets, naming |
 | `plugin/UETKEditor` | UnrealEditor (C++ plugin, copied into projects) | offscreen renders (`unreal.UETKEditorLibrary`, `FUETKCapture` for other plugins), spawning into the running game (`unreal.UETKGameLibrary`), Blueprint graphs, material graphs and compile results (`unreal.UETKMaterialLibrary`), validation (`unreal.UETKValidateLibrary`) |
 | `uetk/perf.py` | system Python | `ue.py perf`: CSV profiler runs, parsing (header at the end), summaries, A/B |
+| `uetk/tour.py` | system Python | `ue.py perf tour`: the game's spec and command line, ProfileGPU tables from the log, per-view summaries and A/B |
 | `uetk/mem.py` | system Python | `ue.py mem`: `memreport -full` from the running game, parsed by section and summarized; A/B |
 | `uetk/trace.py` | system Python | `ue.py trace`: Unreal Insights traces through TraceUtilLibrary, exported with `UnrealInsights.exe -NoUI`, condensed per thread |
 | `uetk/net.py` | system Python | `ue.py net`: game processes with their own bridges, session state, merged logs, `NetSession` for test scripts |

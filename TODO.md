@@ -117,14 +117,17 @@ material validator is off by default); checking only the files a commit changes;
   events export instead.
 - [x] `ue.py mem`: `memreport -full` summarized (textures, meshes, top classes by count and size). Done
   2026-11-28 on UE 5.8 ([docs](docs/performance.md#memory-what-takes-it)), with `mem compare` for A/B.
-- [ ] Untried: 5.6 and 5.7 (the GPU queue names may differ: the summary picks the graphics queue by name, else the
-  busiest), traces with the memory or loadtime channels, and a packaged game.
+- [ ] Untried: 5.7 (5.6.1 passed in `scripts/selftest.py --engine 5.6` on 2026-11-29: PIE and `ue.py net`; the GPU
+  queue names may differ: the summary picks the graphics queue by name, else the busiest), traces with the memory or
+  loadtime channels, and a packaged game.
 
-### [ ] Performance tour: `ue.py perf tour` ([#27](https://github.com/zeagleee/UnrealToolkit/issues/27))
+### [x] Performance tour: `ue.py perf tour` ([#27](https://github.com/zeagleee/UnrealToolkit/issues/27))
 `perf run` and `trace run` measure PIE, where the editor shares the game thread. A tour runs a standalone `-game`
 process at a real resolution, visits fixed views, and records per view: frame times, a `ProfileGPU` pass tree and a
 screenshot; `perf compare` then gives per-view and per-pass deltas. The issue's author has it working as project
 scripts on a UE 5.6 game and offered a pull request.
+- [x] Done 2026-11-29 on UE 5.6.1 ([docs](docs/performance.md#tours-a-standalone-game-view-by-view)).
+- [ ] Untried: 5.7 and 5.8 (the ProfileGPU table may change), a packaged game (`-game` of the editor binary only).
 
 ### [ ] Project settings: `ue.py config get|set|list`
 - Knows which ini a section lives in (Engine, Game, Input, Scalability, per-platform) and writes the project's

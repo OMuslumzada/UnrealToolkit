@@ -1,9 +1,9 @@
 # Test fixtures
 
-Real files from Unreal Engine, for the tests that run without it. All of them come from a project made by
-`scripts/selftest.py` (UE 5.8.3, First Person template, `UETKSelfTest58`) on Windows, on 2026-11-28. They are kept
-byte for byte as the engine and the toolkit wrote them, CRLF line ends included (`.gitattributes` turns off Git's
-line-ending conversion here), apart from the scrubbing noted below.
+Real files from Unreal Engine, for the tests that run without it. All of them but `perf/tour/` come from a project
+made by `scripts/selftest.py` (UE 5.8.3, First Person template, `UETKSelfTest58`) on Windows, on 2026-11-28. They
+are kept byte for byte as the engine and the toolkit wrote them, CRLF line ends included (`.gitattributes` turns
+off Git's line-ending conversion here), apart from the scrubbing noted below.
 
 ## `perf/capture.csv`
 
@@ -15,6 +15,20 @@ the template's `Lvl_FirstPerson`, with the editor in front and not throttled. It
   is written again as the last `EVENTS` row. The line after it is the `[key],value` metadata.
 - Scrubbed: `[loginid]` (a per-machine Epic id) is all zeros, and `[commandline]` has the project file's name in
   place of its local path. Engine version, OS, CPU and GPU are left as they were.
+
+## `perf/tour/`
+
+A `ue.py perf tour` of a project made by `scripts/selftest.py --engine 5.6` (UE 5.6.1, First Person template,
+`UETKSelfTest56`, `Lvl_FirstPerson`) on Windows, on 2026-11-29: two views, `start` and `back` (`"rotation": [0,
+180]`), at 1280x720 with `--warmup 10`. It is what `uetk/tour.py`'s `split_by_view`, `parse_profilegpu`,
+`summarize` and `format_compare` read.
+
+- `game.log`: the tour's own lines (`UETK>> ...`) and the `LogRHI` lines of the two `ProfileGPU` dumps after its
+  markers (a table per GPU queue: Copy with no work, Compute, Graphics), as the engine wrote them; the rest of the
+  log (about 9000 lines) is left out, and the lines end in LF. Scrubbed: the local path before `Saved/` in the last
+  line is `<Project>`.
+- `results.json`: what `editor/perf_tour.py` wrote, with each view's frame times cut to the first 120, `csv` set to
+  null (the CSVs aren't kept: `perf/capture.csv` covers them) and the screenshot paths scrubbed the same way.
 
 ## `bpdump/`
 

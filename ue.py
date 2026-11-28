@@ -8,6 +8,7 @@ Editor         editor start|stop|restart|status, kill, windows, screenshot
 In-editor      py (Python in the live editor or --headless; scenarios with `yield` waits), wait, exec, pie, save
 Input          press KEY [--hold s], mouse DX DY [--for s] (Enhanced Input forcing: triggers and modifiers run)
 Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game);
+               perf tour [LABEL] --map M --views V.json (a standalone game visits views: CSV, ProfileGPU, a shot each);
                trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames);
                mem run|summarize|compare|list (memreport: process, objects by class, GPU, textures, meshes)
 State          snapshot save|restore|status (pie start --protect, editor start --no-throttle restore themselves)
@@ -25,6 +26,7 @@ Checks         validate (Data Validation, Blueprint compiles, broken references,
 import argparse
 import json
 import re
+import shlex
 import sys
 import time
 from pathlib import Path
@@ -369,25 +371,44 @@ def cmd_net(p, args):
 
 
 def cmd_perf(p, args):
-    from uetk import perf
+    from uetk import perf, tour
     if args.action == "list":
         for path in sorted(perf.out_dir(p).glob("*.json"), key=lambda f: f.stat().st_mtime):
             s = json.loads(path.read_text(encoding="utf-8"))
+            if s.get("kind") == "tour":
+                frames = ", ".join(f"{n} {round(v['frame']['median'], 2) if v.get('frame') else '-'}"
+                                   for n, v in s["views"].items())
+                print(f"{s['label']:24} {s['taken']}  {s['frames']:5d} frames  tour: {frames} ms")
+                continue
             frame = s["stats"].get("FrameTime", {}).get("median")
             print(f"{s['label']:24} {s['taken']}  {s['frames']:5d} frames  frame {frame if frame is None else round(frame, 2)} ms")
         return 0
     if args.action == "compare":
         if len(args.labels) != 2:
             raise ToolkitError("`perf compare` takes two labels (or .json paths)")
-        print(perf.format_compare(perf.load(p, args.labels[0]), perf.load(p, args.labels[1])))
+        a, b = perf.load(p, args.labels[0]), perf.load(p, args.labels[1])
+        if (a.get("kind") == "tour") != (b.get("kind") == "tour"):
+            raise ToolkitError("`perf compare` compares two `perf run`s or two `perf tour`s, not one of each")
+        print(tour.format_compare(a, b) if a.get("kind") == "tour" else perf.format_compare(a, b))
         return 0
+    if args.action == "tour":
+        label = (args.labels[0] if args.labels else None) or time.strftime("tour-%H%M%S")
+        summary = tour.run(p, label, tour.load_views(args.views), map_path=args.map, res=args.res,
+                           execs=args.exec or [], shots=not args.no_shots, extra_args=shlex.split(args.args or ""),
+                           timeout=args.timeout, warmup=args.warmup, settle=args.settle, seconds=args.seconds)
+        path = perf.save(p, summary)
+        print(tour.format_summary(summary))
+        print(f"saved {path}; shots and the game's log in {summary['dir']}")
+        return 1 if summary["errors"] else 0
     label = (args.labels[0] if args.labels else None) or time.strftime("run-%H%M%S")
-    code = perf.SCENARIO.format(execs=list(args.exec or []), settle=args.settle, seconds=args.seconds)
-    resp = Bridge(p).call(code, timeout=(args.settle + args.seconds) * 6 + 120)
+    settle = 2.0 if args.settle is None else args.settle
+    seconds = 5.0 if args.seconds is None else args.seconds
+    code = perf.SCENARIO.format(execs=list(args.exec or []), settle=settle, seconds=seconds)
+    resp = Bridge(p).call(code, timeout=(settle + seconds) * 6 + 120)
     if not resp["ok"]:
         return _print_response(resp, "errors")
     summary = perf.summarize(resp["result"], label, args.stats or (),
-                             notes={"exec": args.exec or [], "seconds": args.seconds, "instance": p.instance})
+                             notes={"exec": args.exec or [], "seconds": seconds, "instance": p.instance})
     path = perf.save(p, summary)
     print(perf.format_summary(summary))
     print(f"saved {path}")
@@ -1058,15 +1079,26 @@ def build_parser():
     s.add_argument("--timeout", type=float, default=300)
     s.set_defaults(fn=cmd_net)
 
-    s = sub.add_parser("perf", help="frame times of the running game (PIE or --instance) from the CSV profiler: "
-                                    "run [LABEL], compare A B, list")
-    s.add_argument("action", choices=["run", "compare", "list"])
-    s.add_argument("labels", nargs="*", help="run: a label for the saved summary; compare: two labels")
-    s.add_argument("--seconds", type=float, default=5.0, help="run: seconds of game time to profile (default 5)")
-    s.add_argument("--settle", type=float, default=2.0, help="run: seconds to wait after the --exec commands first")
-    s.add_argument("--exec", action="append", help="run: console command before measuring (repeatable), e.g. "
+    s = sub.add_parser("perf", help="frame times from the CSV profiler: run [LABEL] (the running game: PIE or "
+                                    "--instance), tour [LABEL] (a standalone game visits views: CSV, ProfileGPU and a "
+                                    "screenshot each), compare A B, list")
+    s.add_argument("action", choices=["run", "tour", "compare", "list"])
+    s.add_argument("labels", nargs="*", help="run, tour: a label for the saved summary; compare: two labels")
+    s.add_argument("--seconds", type=float, default=None, help="run, tour: seconds of game time to profile (default "
+                                                               "5; tour: per view, default 6)")
+    s.add_argument("--settle", type=float, default=None, help="run: seconds to wait after the --exec commands first "
+                                                              "(default 2); tour: after reaching each view (default 4)")
+    s.add_argument("--exec", action="append", help="run, tour: console command before measuring (repeatable), e.g. "
                                                      "'r.ScreenPercentage 75'. Cvars stay set until changed back")
     s.add_argument("--stats", nargs="+", help="run: more CSV columns to report (substring match), e.g. Physics Net")
+    s.add_argument("--map", help="tour: the map to load (default: GameDefaultMap)")
+    s.add_argument("--views", help='tour: a JSON file of views, [{"name": "hall", "location": [x, y, z or null], '
+                                   '"rotation": [pitch, yaw]}] (default: one view where the player starts)')
+    s.add_argument("--res", default="1920x1080", help="tour: window size (default 1920x1080)")
+    s.add_argument("--warmup", type=float, help="tour: seconds after the map loads before the first view (default 20)")
+    s.add_argument("--no-shots", action="store_true", help="tour: no screenshot per view")
+    s.add_argument("--args", help="tour: extra command-line arguments for the game, e.g. '-dx12 -NoSound'")
+    s.add_argument("--timeout", type=float, help="tour: seconds before the game is stopped (default: from the views)")
     s.set_defaults(fn=cmd_perf)
 
     s = sub.add_parser("mem", help="a memory report (memreport -full) of the editor, PIE or a game process (--instance), "
