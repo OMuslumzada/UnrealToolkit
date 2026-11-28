@@ -120,6 +120,12 @@ material validator is off by default); checking only the files a commit changes;
 - [ ] Untried: 5.6 and 5.7 (the GPU queue names may differ: the summary picks the graphics queue by name, else the
   busiest), traces with the memory or loadtime channels, and a packaged game.
 
+### [ ] Performance tour: `ue.py perf tour` ([#27](https://github.com/zeagleee/UnrealToolkit/issues/27))
+`perf run` and `trace run` measure PIE, where the editor shares the game thread. A tour runs a standalone `-game`
+process at a real resolution, visits fixed views, and records per view: frame times, a `ProfileGPU` pass tree and a
+screenshot; `perf compare` then gives per-view and per-pass deltas. The issue's author has it working as project
+scripts on a UE 5.6 game and offered a pull request.
+
 ### [ ] Project settings: `ue.py config get|set|list`
 - Knows which ini a section lives in (Engine, Game, Input, Scalability, per-platform) and writes the project's
   `Default*.ini`.
@@ -155,6 +161,9 @@ A packaged game has no Python, so the bridge can't reach it.
 ### [ ] Source control
 - Perforce: files under Perforce are read-only until checked out. Check out before save, mark new files for add,
   revert. Git LFS: lock before editing a binary asset.
+- Diversion (`dv`) ([#28](https://github.com/zeagleee/UnrealToolkit/issues/28)): a standard-library merge tool for
+  `dv merge-tool` (line endings normalized, `git merge-file`, `#include`-only conflicts resolved), and a way to
+  register it. The issue's author has it working on a UE 5.6 project and offered a pull request.
 
 Bigger or more specialized, later:
 - [ ] World Partition, data layers, level instances; HLOD builds
