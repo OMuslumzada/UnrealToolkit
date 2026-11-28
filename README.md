@@ -2,7 +2,7 @@
 
 Command-line control of Unreal Engine for any Unreal project, made for AI coding agents (and scripts). Build,
 run, test, inspect and edit a project without anyone clicking in the editor: Python in the live editor, offscreen
-renders, multiplayer test sessions, performance runs, Blueprint graphs, materials, Enhanced Input, Niagara and
+renders, multiplayer test sessions, performance runs and traces, Blueprint graphs, materials, Enhanced Input, Niagara and
 imports. Standard-library Python on your side; a Python bridge and two optional C++ editor plugins on Unreal's side.
 
 **Status:** Windows, Unreal Engine 5.6–5.8, Python 3 (tested with 3.13). Used daily on real projects; expect rough
@@ -71,6 +71,7 @@ with the editor's rights (your files, network, project). It's meant for your own
 | Regenerate VS solution / package | `ue.py genproject`, `ue.py package --config Shipping` (Shipping skips the ~200 MB `.pdb`: `-nodebuginfo`) |
 | New C++ project from an engine template, no editor UI | `python scripts/new_from_template.py <engine_root> TP_FirstPerson <dest> <Name> 5.8` (follows the template's `TemplateDefs.ini`: renames, content packs, class redirects). Then set the renderer settings before the first editor launch |
 | Frame times / A-B a change | `ue.py perf run base`, `perf run b --exec "r.ShadowQuality 0"`, `perf compare base b` ([Performance runs](docs/performance.md)) |
+| Which timers take the time on each thread; what ran in the slowest frames (Unreal Insights) | `ue.py trace run walk --seconds 3`, `trace start` ... `trace stop`, `trace summarize walk`, `trace open walk` ([Traces](docs/performance.md#traces-which-timer-in-which-frame)) |
 | Real key/mouse input in PIE or a net instance (triggers and modifiers run) | `ue.py press R --hold 0.6`, `ue.py press E`, `ue.py mouse 5 -3 --for 0.5`; `yield from ueh.press(...)` in scenarios |
 | Multiplayer test: server + clients as real processes | `ue.py net start --clients 2 [--dedicated] [--render client1]`, `ue.py --instance client1 py ...`, `net run test.py`, `net logs`, `net stop` ([Multiplayer sessions](docs/multiplayer.md)) |
 | Particle effects (Niagara) | `ue.py vfx create /Game/VFX/NS_Fire --preset fire --preview`, `vfx preview`, `vfx describe` ([VFX](docs/vfx.md)) |
@@ -277,6 +278,7 @@ cost and scalability, networking, online sessions, project setup, packaging, imp
 | `editor/validate.py` | UnrealEditor (or headless) | `ue.py validate`: Data Validation, Blueprint compiles, references, redirectors, textures, map check, unused assets, naming |
 | `plugin/UETKEditor` | UnrealEditor (C++ plugin, copied into projects) | offscreen renders (`unreal.UETKEditorLibrary`, `FUETKCapture` for other plugins), spawning into the running game (`unreal.UETKGameLibrary`), Blueprint graphs, material graphs and compile results (`unreal.UETKMaterialLibrary`), validation (`unreal.UETKValidateLibrary`) |
 | `uetk/perf.py` | system Python | `ue.py perf`: CSV profiler runs, parsing (header at the end), summaries, A/B |
+| `uetk/trace.py` | system Python | `ue.py trace`: Unreal Insights traces through TraceUtilLibrary, exported with `UnrealInsights.exe -NoUI`, condensed per thread |
 | `uetk/net.py` | system Python | `ue.py net`: game processes with their own bridges, session state, merged logs, `NetSession` for test scripts |
 | `uetk/plugins.py` | system Python | `ue.py plugins install/status`: copies the toolkit's plugins into a project; warns when a project's copy is out of date |
 | `uetk/bpdump.py` | system Python | `ue.py bpdump`: condenses exported Blueprints (T3D) into readable text |

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Traces:** `ue.py trace run|start|stop|summarize|list|open` records an Unreal Insights trace of the editor, PIE or
+  a `ue.py net` game process and summarizes it without opening Insights: frame times and waiting per thread (game,
+  render, GPU), the timers with the most exclusive time, and where the time went in the slowest game frames
+  ([Traces](docs/performance.md#traces-which-timer-in-which-frame)).
 - **Self-test:** `python scripts/selftest.py` makes a project from an engine template and runs every `ue.py` command
   against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
   files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.

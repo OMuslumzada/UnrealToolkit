@@ -16,7 +16,8 @@ Build & code   build, genproject, livecoding, test, package
 Editor         editor start|stop|restart|status, kill, windows, screenshot
 In-editor      py (Python in the live editor or --headless; scenarios with `yield` waits), wait, exec, pie, save
 Input          press KEY [--hold s], mouse DX DY [--for s] (Enhanced Input forcing: triggers and modifiers run)
-Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game)
+Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game);
+               trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames)
 State          snapshot save|restore|status (pie start --protect, editor start --no-throttle restore themselves)
 Diagnostics    info, log, crash, bridge install|uninstall|status
 Review         bpdump (every Blueprint as readable text: variables, defaults, widget tree, event flows)
@@ -57,6 +58,7 @@ ue.py [--version] [--project PROJECT] [--instance INSTANCE] COMMAND ...
 - [`render`](#render): offscreen PNG of a camera view, PIE camera, actor, asset or UMG widget (UETKEditor plugin; the editor needn't be in front and nothing changes)
 - [`net`](#net): multiplayer session as separate game processes (listen/dedicated server + clients), each with its own bridge: `ue.py --instance client1 py ...`
 - [`perf`](#perf): frame times of the running game (PIE or --instance) from the CSV profiler: run [LABEL], compare A B, list
+- [`trace`](#trace): Unreal Insights traces of the editor, PIE or a game process (--instance), summarized: frame times per thread, the heaviest timers, the slowest frames. run [LABEL], start [LABEL], stop, summarize LABEL\|PATH, list, open LABEL\|PATH
 - [`press`](#press): press a key in the running game through Enhanced Input's mappings (Hold/Tap triggers and modifiers run; the OS keyboard isn't touched)
 - [`mouse`](#mouse): move the mouse in the running game: (dx, dy) per frame through the mappings
 - [`bp`](#bp): Blueprint graphs for editing (UETKEditor plugin): graphs, a graph's nodes with ids and links, compile with the compiler's messages; edit with `bpedit` in `ue.py py`
@@ -292,6 +294,27 @@ ue.py perf {run,compare,list} [labels ...] [--seconds SECONDS] [--settle SETTLE]
 | `--settle` SETTLE | run: seconds to wait after the --exec commands first Default: `2.0`. |
 | `--exec` EXEC | run: console command before measuring (repeatable), e.g. 'r.ScreenPercentage 75'. Cvars stay set until changed back Repeatable. |
 | `--stats` STATS | run: more CSV columns to report (substring match), e.g. Physics Net |
+
+### trace
+
+Unreal Insights traces of the editor, PIE or a game process (--instance), summarized: frame times per thread, the heaviest timers, the slowest frames. run [LABEL], start [LABEL], stop, summarize LABEL|PATH, list, open LABEL|PATH
+
+```text
+ue.py trace {run,start,stop,summarize,list,open} [labels ...] [--seconds SECONDS] [--settle SETTLE] [--exec EXEC] [--channels CHANNELS] [--top TOP] [--frames FRAMES] [--keep] [--no-summary]
+```
+
+| Argument | Description |
+|---|---|
+| `action` | One of: `run`, `start`, `stop`, `summarize`, `list`, `open`. |
+| `labels` | run/start: a label for the trace (default trace-HHMMSS); summarize/open: a label or a .utrace path |
+| `--seconds` SECONDS | run: seconds of game time to trace (default 5; the default channels write about 15 MB a second) |
+| `--settle` SETTLE | run: seconds to wait after the --exec commands first Default: `2.0`. |
+| `--exec` EXEC | run: console command before tracing (repeatable). Cvars stay set until changed back Repeatable. |
+| `--channels` CHANNELS | run/start: trace channels and presets, comma-separated (default: the engine's default set: cpu, gpu, frame, log, bookmark, region...), e.g. default,memory |
+| `--top` TOP | timers listed per thread (default 12) |
+| `--frames` FRAMES | slowest game frames broken down (default 3) |
+| `--keep` | keep Insights' CSV exports in Saved/UnrealToolkit/trace/&lt;label&gt;.exports/ |
+| `--no-summary` | stop: save the trace without summarizing it |
 
 ### press
 

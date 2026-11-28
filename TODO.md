@@ -110,10 +110,14 @@ material validator is off by default); checking only the files a commit changes;
 
 ### [ ] Unreal Insights: `ue.py trace`, `ue.py mem`
 `perf run` gives medians, not which function caused a hitch.
-- Start and stop a trace in the editor, PIE or a game process, with chosen channels (cpu, gpu, frame, memory,
-  loadtime...).
-- Summarize it through Unreal Insights' command-line export: top timers, the worst frames and what ran in them.
-- `ue.py mem`: `memreport -full` summarized (textures, meshes, top classes by count and size).
+- [x] Start and stop a trace in the editor, PIE or a game process, with chosen channels. Done 2026-11-28 on UE 5.8:
+  `ue.py trace` ([docs](docs/performance.md#traces-which-timer-in-which-frame)).
+- [x] Summarize it through Unreal Insights' command-line export: top timers, the worst frames and what ran in them.
+  Insights' timer statistics export mixes every GPU queue into any thread, so the summary condenses its timing
+  events export instead.
+- [ ] `ue.py mem`: `memreport -full` summarized (textures, meshes, top classes by count and size).
+- [ ] Untried: 5.6 and 5.7 (the GPU queue names may differ: the summary picks the graphics queue by name, else the
+  busiest), traces with the memory or loadtime channels, and a packaged game.
 
 ### [ ] Project settings: `ue.py config get|set|list`
 - Knows which ini a section lives in (Engine, Game, Input, Scalability, per-platform) and writes the project's

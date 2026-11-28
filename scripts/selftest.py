@@ -11,10 +11,10 @@ later runs reuse it (--fresh makes a new one). It then drives the project throug
     setup     info, snapshots, plugins install, genproject, build
     headless  py, import, validate, bpdump and test in a headless editor
     editor    a windowed editor: materials, input, Blueprints, widgets, VFX, renders, validate, bpdump, import,
-              Live Coding, build --restart
-    pie       Play-In-Editor: forced keys and mouse, input contexts, a menu driven with `ui`, spawning, perf
+              a trace, Live Coding, build --restart
+    pie       Play-In-Editor: forced keys and mouse, input contexts, a menu driven with `ui`, spawning, perf, trace
     close     save, editor stop, kill
-    net       a `ue.py net` listen server and client, scripts/net_smoke_test.py
+    net       a `ue.py net` listen server and client, scripts/net_smoke_test.py, a trace of the server
     package   BuildCookRun of a Development build (only with --package; slow)
 
 Each step checks the exit code, the output and the files it should write. A step whose failure makes the rest of its
@@ -295,6 +295,11 @@ ueh.save()
     add(s, "import --status (after)", ["import", "--status", f"{ROOT}/Imported"], expect=(r"^unchanged ",),
         reject=(r"^changed ",))
 
+    add(s, "trace start", ["trace", "start", "selftest-editor"], expect=(r"^Tracing to .*selftest-editor\.utrace",))
+    add(s, "a second of editor frames", py("yield ueh.wait_real(1.5)\n'waited'", "trace_pause"), expect=(r"waited",))
+    add(s, "trace stop", ["trace", "stop", "--top", "3"], expect=(r"^selftest-editor: ", r"game thread \(GameThread\)",
+                                                                   r"slowest game frames"))
+
     add(s, "livecoding", _edit_for_live_coding, timeout=900)
     add(s, "build --restart", ["build", "--restart", "--save"], timeout=3600, expect=(r"Editor ready",))
     add(s, "editor status after restart", ["editor", "status"], expect=(r"bridge: ok", rf"{re.escape(LEVEL)}"))
@@ -361,6 +366,12 @@ f'turned {abs(y1 - y0):.0f} degrees'
     add(s, "perf compare", ["perf", "compare", "selftest-base", "selftest-half"], expect=(r"FrameTime",))
     add(s, "perf list", ["perf", "list"], expect=(r"^selftest-base ", r"^selftest-half "))
     add(s, "exec --pie (put back)", ["exec", "r.ScreenPercentage 100", "--pie"])
+    add(s, "trace run", ["trace", "run", "selftest-pie", "--seconds", "2", "--settle", "1"],
+        expect=(r"^selftest-pie: 2\.\d+ s \(region 'uetk'\)", r"game thread \(GameThread\)", r"GPU \(",
+                r"slowest game frames"))
+    add(s, "trace summarize", ["trace", "summarize", "selftest-pie", "--top", "3", "--frames", "1"],
+        expect=(r"game thread \(GameThread\)",))
+    add(s, "trace list", ["trace", "list"], expect=(r"^selftest-pie .* MB  game thread", r"^selftest-editor "))
     add(s, "pie stop", ["pie", "stop"], expect=(r"PIE stopped",))
     add(s, "snapshot status (protect)", ["snapshot", "status"], expect=(r"restored",))
 
@@ -387,6 +398,8 @@ f'turned {abs(y1 - y0):.0f} degrees'
     add(s, "net run", ["net", "run", str(SCRIPTS / "net_smoke_test.py")], expect=(r"ok: everyone connected",))
     add(s, "net logs", ["net", "logs", "--tail", "20"], expect=(r"^(server|client1)\s",))
     add(s, "log (client)", ["--instance", "client1", "log", "--tail", "5"], expect=(r"^# ",))
+    add(s, "trace run (server)", ["--instance", "server", "trace", "run", "selftest-server", "--seconds", "1",
+                                  "--settle", "0"], expect=(r"game thread \(GameThread\)",))
     add(s, "net stop", ["net", "stop"])
     add(s, "net status (stopped)", ["net", "status"], expect=(r"No net session",))
 

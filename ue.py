@@ -7,7 +7,8 @@ Build & code   build, genproject, livecoding, test, package
 Editor         editor start|stop|restart|status, kill, windows, screenshot
 In-editor      py (Python in the live editor or --headless; scenarios with `yield` waits), wait, exec, pie, save
 Input          press KEY [--hold s], mouse DX DY [--for s] (Enhanced Input forcing: triggers and modifiers run)
-Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game)
+Performance    perf run [LABEL] [--exec CMD], perf compare A B, perf list (CSV profiler medians of the running game);
+               trace run|start|stop|summarize|list|open (Unreal Insights: per-thread timers, the slowest frames)
 State          snapshot save|restore|status (pie start --protect, editor start --no-throttle restore themselves)
 Diagnostics    info, log, crash, bridge install|uninstall|status
 Review         bpdump (every Blueprint as readable text: variables, defaults, widget tree, event flows)
@@ -389,6 +390,81 @@ def cmd_perf(p, args):
     path = perf.save(p, summary)
     print(perf.format_summary(summary))
     print(f"saved {path}")
+    return 0
+
+
+def cmd_trace(p, args):
+    from uetk import trace
+    if args.action == "list":
+        for path in sorted(trace.out_dir(p).glob("*.utrace"), key=lambda f: f.stat().st_mtime):
+            line = f"{path.stem:24} {time.strftime('%Y-%m-%d %H:%M', time.localtime(path.stat().st_mtime))}  " \
+                   f"{path.stat().st_size / 1e6:7.1f} MB"
+            summary = path.with_suffix(".json")
+            if summary.is_file():
+                game = json.loads(summary.read_text(encoding="utf-8"))["tracks"].get("game") or {}
+                if game.get("frame_ms"):
+                    line += f"  game thread {game['frame_ms']['median']:.2f} ms median, {game['frames']} frames"
+            print(line)
+        return 0
+    if args.action in ("summarize", "open"):
+        if len(args.labels) != 1:
+            raise ToolkitError(f"`trace {args.action}` takes one label or .utrace path")
+        label, path = trace.resolve(p, args.labels[0])
+        if args.action == "open":
+            procs.launch_detached([str(trace.insights_exe(p)), f"-OpenTraceFile={path}"])
+            print(f"Opened {path} in Unreal Insights.")
+            return 0
+        summary = trace.summarize(p, path, label, args.top, args.frames, keep=args.keep)
+        print(trace.format_summary(summary))
+        return 0
+
+    notes = {"instance": p.instance}
+    if not p.instance:
+        notes["editor"] = ("traced in the editor: the game thread also does the editor's own work (Slate, editor "
+                           "ticks). A game process (`ue.py net start`, then --instance) has none of it")
+    active = trace.active_file(p)
+    if args.action == "stop":
+        resp = Bridge(p).call(trace.STOP.format(region=trace.REGION), timeout=60)
+        if not resp["ok"]:
+            return _print_response(resp, "errors")
+        noted = json.loads(active.read_text(encoding="utf-8")) if active.is_file() else None
+        active.unlink(missing_ok=True)
+        if not noted:
+            print("Stopped the trace." if resp["result"] else "No trace was running.")
+            return 0
+        path = Path(noted["path"])
+        trace.wait_written(path)
+        if args.no_summary:
+            print(f"saved {path}")
+            return 0
+        notes.update(channels=noted.get("channels"), seconds=round(time.time() - noted["started"], 1))
+        summary = trace.summarize(p, path, noted["label"], args.top, args.frames, notes=notes, keep=args.keep)
+        print(trace.format_summary(summary))
+        return 0
+
+    label = (args.labels[0] if args.labels else None) or time.strftime("trace-%H%M%S")
+    path = trace.trace_path(p, label)
+    for old in (path, path.with_suffix(".json")):  # Unreal won't write over a trace file
+        old.unlink(missing_ok=True)
+    channels = [c.strip() for c in args.channels.split(",") if c.strip()]
+    if args.action == "start":
+        code = trace.START.format(path=str(path), channels=channels, region=trace.REGION)
+        resp = Bridge(p).call(code, timeout=60)
+        if not resp["ok"]:
+            return _print_response(resp, "errors")
+        active.write_text(json.dumps({"label": label, "path": str(path), "channels": resp["result"],
+                                      "started": time.time()}), encoding="utf-8")
+        print(f"Tracing to {path} ({', '.join(resp['result'])}). `ue.py trace stop` ends it and summarizes it.")
+        return 0
+    code = trace.RUN.format(execs=list(args.exec or []), settle=args.settle, seconds=args.seconds, path=str(path),
+                            channels=channels, region=trace.REGION)
+    resp = Bridge(p).call(code, timeout=(args.settle + args.seconds) * 6 + 120)
+    if not resp["ok"]:
+        return _print_response(resp, "errors")
+    trace.wait_written(path)
+    notes.update(channels=resp["result"], seconds=args.seconds, exec=args.exec or [])
+    summary = trace.summarize(p, path, label, args.top, args.frames, notes=notes, keep=args.keep)
+    print(trace.format_summary(summary))
     return 0
 
 
@@ -956,6 +1032,27 @@ def build_parser():
                                                      "'r.ScreenPercentage 75'. Cvars stay set until changed back")
     s.add_argument("--stats", nargs="+", help="run: more CSV columns to report (substring match), e.g. Physics Net")
     s.set_defaults(fn=cmd_perf)
+
+    s = sub.add_parser("trace", help="Unreal Insights traces of the editor, PIE or a game process (--instance), "
+                                     "summarized: frame times per thread, the heaviest timers, the slowest frames. "
+                                     "run [LABEL], start [LABEL], stop, summarize LABEL|PATH, list, open LABEL|PATH")
+    s.add_argument("action", choices=["run", "start", "stop", "summarize", "list", "open"])
+    s.add_argument("labels", nargs="*", help="run/start: a label for the trace (default trace-HHMMSS); "
+                                             "summarize/open: a label or a .utrace path")
+    s.add_argument("--seconds", type=float, default=5.0, help="run: seconds of game time to trace (default 5; the "
+                                                              "default channels write about 15 MB a second)")
+    s.add_argument("--settle", type=float, default=2.0, help="run: seconds to wait after the --exec commands first")
+    s.add_argument("--exec", action="append", help="run: console command before tracing (repeatable). Cvars stay set "
+                                                     "until changed back")
+    s.add_argument("--channels", default="default", help="run/start: trace channels and presets, comma-separated "
+                                                          "(default: the engine's default set: cpu, gpu, frame, log, "
+                                                          "bookmark, region...), e.g. default,memory")
+    s.add_argument("--top", type=int, default=12, help="timers listed per thread (default 12)")
+    s.add_argument("--frames", type=int, default=3, help="slowest game frames broken down (default 3)")
+    s.add_argument("--keep", action="store_true", help="keep Insights' CSV exports in "
+                                                       "Saved/UnrealToolkit/trace/<label>.exports/")
+    s.add_argument("--no-summary", action="store_true", help="stop: save the trace without summarizing it")
+    s.set_defaults(fn=cmd_trace)
 
     s = sub.add_parser("press", help="press a key in the running game through Enhanced Input's mappings (Hold/Tap "
                                      "triggers and modifiers run; the OS keyboard isn't touched)")

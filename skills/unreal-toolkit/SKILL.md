@@ -28,6 +28,8 @@ pipx), run from the project folder. Never click in the editor or send keystrokes
 - Content: `ue.py mat`, `ue.py input`, `ue.py import`, `ue.py ui create`, `ue.py vfx` build assets from JSON specs,
   and `describe` reads any asset back as a spec. Blueprints: `ue.py bpdump` (all as text), `bpedit` in `ue.py py`.
 - Checks: `ue.py validate` (exit code 1 on errors), `ue.py test` (automation tests, headless).
+- Performance: `ue.py perf run` (frame-time medians, A/B with `perf compare`); `ue.py trace run` (an Unreal
+  Insights trace, summarized: the heaviest timers per thread and what ran in the slowest frames).
 - Multiplayer: `ue.py net start --clients 2`, then `ue.py --instance client1 py ...`; `ue.py net stop`.
 
 ## Rules of thumb
