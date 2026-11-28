@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Diversion merge tool:** `scripts/dv_merge_tool.py` for `dv update --conflict_resolution merge-tool`: `git merge-file`
+  with line endings normalised (CRLF against LF no longer conflicts as a whole), `#include`-only conflicts resolved by
+  keeping both, anything else left with its markers ([Source control](docs/source-control.md)).
 - **Traces:** `ue.py trace run|start|stop|summarize|list|open` records an Unreal Insights trace of the editor, PIE or
   a `ue.py net` game process and summarizes it without opening Insights: frame times and waiting per thread (game,
   render, GPU), the timers with the most exclusive time, and where the time went in the slowest game frames
