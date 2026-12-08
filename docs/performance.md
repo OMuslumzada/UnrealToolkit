@@ -71,7 +71,7 @@ tour base2: 2 view(s) of /Game/FirstPerson/Lvl_FirstPerson at 1280x720, UE 5.6.1
   view             frames    frame      p95      max hitch     game   render      GPU
   start              1102     5.41     6.11     9.92     0     3.42     5.43     4.95
   back                954     5.84     8.97    26.04     0     3.44     5.71     5.30
-  (ms: frame times from the game's ticks, median / p95 / max; hitch = frames over 33.3 ms; game, render and GPU are CSV profiler medians)
+  (ms: frame times from the CSV profiler, median / p95 / max; hitch = frames over 33.3 ms; game, render and GPU are CSV profiler medians)
   start: GPU passes, most exclusive time (Graphics 0, frame 4.61 ms)
       0.874  VolumetricCloud
       0.639  TemporalSuperResolution(sg.AntiAliasingQuality=3) 1280x720 -> 1280x720
@@ -110,8 +110,10 @@ frame.
   through the `py` console command; `ue.py plugins install` turns it on), and a pawn the game spawns for the player.
   `--args` passes more command-line arguments to the game (`-dx11`, `-NoSound`, ...).
 - Checked on UE 5.6.1 against a First Person template project (2026-11-29), and on a UE 5.6 game for a few weeks
-  before that as project scripts. Not yet on 5.7 or 5.8: the ProfileGPU table is the format 5.6 introduced; if a later
-  version changes it, the summary says "no ProfileGPU table found" for each view and the frame times still work.
+  before that as project scripts; and on UE 5.8.3 against a First Person template project (2026-12-08): two views at
+  1920x1080, back to back, with a trace of each run, and once from a toolkit folder whose path has a space. 5.8 reads
+  the same ProfileGPU table (its queue is "Graphics pipeline 0"). Not yet on 5.7; if a version changes the table, the
+  summary says "no ProfileGPU table found" for each view and the frame times still work.
 
 ### What tripped up the first version
 
@@ -128,7 +130,15 @@ frame.
   then draws every frame: the template's second view measured 8.93 ms instead of 5.84, with a "SlateUI Title = ...
   Visualizer" pass in its tree. The tour sets `r.ProfileGPU.ShowUI 0`.
 - **ProfileGPU is one frame.** The pass tree is a single frame, so a pass that varies (a capture every few frames, a
-  cache update) can look heavier or lighter than it is; the CSV medians cover all the frames of the view.
+  cache update) can look heavier or lighter than it is; the CSV medians cover all the frames of the view. On UE 5.8
+  (an RTX laptop GPU, 2026-12-08) about 1.25 ms landed on a different pass in each run (`ClearBuffer(...)` 1.26 ms
+  in one run and 0.003 ms in the next, `CloudView` 0 then 1.45 ms) while the GPU medians moved under 2%. A pass delta
+  of that size in `perf compare` is noise until the next run shows it again.
+- **The tour's own Python runs every frame.** It is a Slate post-tick callback, so its time is counted in the game
+  thread (`Slate::Tick` in a trace). Finding the player controller with `unreal.ObjectIterator` every frame cost 4.45
+  ms of game thread per frame on UE 5.8, and the summary's game thread read 7.6 ms where the game's own was 3.5. The
+  tour now finds the world once and does next to nothing per frame while it measures, and frame times come from the
+  CSV profiler, not from the script's ticks.
 - **Commas.** The tour runs through `-ExecCmds`, which splits at commas, so an `--exec` command or a toolkit path
   with a comma is refused before the game starts.
 

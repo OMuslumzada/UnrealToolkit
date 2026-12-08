@@ -8,8 +8,8 @@ post-tick callback:
 2. runs SETUP (no v-sync or frame cap, GPU stats in the CSV, no GPU Visualizer window), then the spec's `exec`
    commands;
 3. per view: moves the pawn there (or leaves it where it started), waits `settle` seconds, records the CSV profiler
-   and the Slate tick's frame times for `seconds`, writes a `UETK>> ProfileGPU view=<name>` marker to the log and
-   runs ProfileGPU, takes a screenshot (HighResShot) and waits `profile_wait` seconds;
+   for `seconds` (the Slate tick's frame times too, a fallback), writes a `UETK>> ProfileGPU view=<name>` marker to
+   the log and runs ProfileGPU, takes a screenshot (HighResShot) and waits `profile_wait` seconds;
 4. writes results.json next to the spec and quits.
 
 It only measures and writes files: uetk/tour.py reads the CSVs and the ProfileGPU tables out of the log afterwards.
@@ -40,7 +40,10 @@ def log(message):
 
 
 def world_and_pc():
-    """The game world and its first local player controller (None, None while the map loads)."""
+    """The game world and its first local player controller (None, None while the map loads).
+
+    Slow: ObjectIterator walks the engine's objects. Called every frame, it added about 4 ms of game thread
+    (`Slate::Tick` in a trace, UE 5.8), so the tour finds them once and keeps them."""
     for pc in unreal.ObjectIterator(unreal.PlayerController):
         world = pc.get_world()
         if world and pc.is_local_controller():
@@ -104,20 +107,25 @@ class Tour:
         self.shot_taken = False
         self.results = {"label": LABEL, "views": {}, "errors": []}
         self.handle = None
+        self.world = self.pc = None
+        self.look_t = 0.0
 
     def next_phase(self, phase):
         self.phase, self.phase_t = phase, 0.0
 
     def finish(self, world, pc):
-        path = os.path.join(TOUR_DIR, "results.json")
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(self.results, f, indent=1)
-        log("done " + path)
+        # Unregistered first, so a failure below can't run again every frame.
         unreal.unregister_slate_post_tick_callback(self.handle)
-        if world:
-            console(world, pc, "quit")
-        else:
-            unreal.SystemLibrary.quit_editor()
+        try:
+            path = os.path.join(TOUR_DIR, "results.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(self.results, f, indent=1)
+            log("done " + path)
+        finally:
+            if world:
+                console(world, pc, "quit")
+            else:
+                unreal.SystemLibrary.quit_editor()
 
     def tick(self, dt):
         try:
@@ -125,22 +133,31 @@ class Tour:
         except Exception:
             self.results["errors"].append(traceback.format_exc())
             unreal.log_error("%s tour failed:\n%s" % (MARKER, traceback.format_exc()))
-            world, pc = world_and_pc()
-            self.finish(world, pc)
+            self.finish(self.world, self.pc)
 
     def _tick(self, dt):
         self.phase_t += dt
-        world, pc = world_and_pc()
         spec = self.spec
+        if self.phase == "measure":
+            # Every frame of the measurement: as little Python as possible, since it runs on the game thread.
+            self.frames.append(dt * 1000.0)
+            if self.phase_t < spec["seconds"]:
+                return
         if self.phase == "load":
-            if world:
-                log("world %s, warming up %.0f s" % (world.get_name(), spec["warmup"]))
+            self.look_t += dt
+            if self.look_t < 0.5:
+                return
+            self.look_t = 0.0
+            self.world, self.pc = world_and_pc()
+            if self.world:
+                log("world %s, warming up %.0f s" % (self.world.get_name(), spec["warmup"]))
                 self.next_phase("warmup")
             elif self.phase_t > spec["load_timeout"]:
                 raise RuntimeError("no local player controller after %.0f s" % spec["load_timeout"])
             return
-        if not world:
-            raise RuntimeError("the game world went away during the tour (a map change?)")
+        world, pc = self.world, self.pc
+        if self.phase != "measure" and not unreal.SystemLibrary.is_valid(pc):
+            raise RuntimeError("the player controller went away during the tour (a map change?)")
         view = self.views[self.index]
         if self.phase == "warmup":
             if self.phase_t < spec["warmup"]:
@@ -159,9 +176,6 @@ class Tour:
             console(world, pc, "CsvProfile Start")
             self.next_phase("measure")
         elif self.phase == "measure":
-            self.frames.append(dt * 1000.0)
-            if self.phase_t < spec["seconds"]:
-                return
             console(world, pc, "CsvProfile Stop")
             result = self.results["views"][view["name"]]
             result["frame_ms"] = [round(ms, 3) for ms in self.frames]

@@ -17,7 +17,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import perf
+from . import perf, procs
 from .project import ToolkitError, toolkit_path
 
 MARKER = "UETK>>"
@@ -153,7 +153,7 @@ def run(project, label, views, map_path=None, res="1920x1080", execs=(), shots=T
     try:
         process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
-        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True)
+        procs.kill_tree(process.pid)
         raise ToolkitError(f"the tour took longer than {timeout:.0f} s and was stopped; its log: {log_path}")
     log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
     results_path = folder / "results.json"
@@ -281,6 +281,10 @@ def summarize(results, log_text, label, notes=None):
         if view.get("csv") and Path(view["csv"]).exists():
             csv_summary = perf.summarize(view["csv"], f"{label}/{name}")
             entry["stats"], entry["game_thread"] = csv_summary["stats"], csv_summary["game_thread"]
+            # The CSV's own frame times, when it has them: the engine's, not the tour script's ticks.
+            frame_ms = perf.parse_csv(view["csv"]).get("FrameTime")
+            if frame_ms:
+                entry["frame"] = frame_stats(frame_ms)
         queues = parse_profilegpu(gpu_by_view.get(name, []))
         queue = graphics_queue(queues)
         if queue:
@@ -322,7 +326,7 @@ def format_summary(summary, top=8):
                      f"{_fmt(frame.get('p95'))} {_fmt(frame.get('max'))} {frame.get('hitches', 0):5d} "
                      f"{_fmt(_median(entry, 'GameThreadTime'))} {_fmt(_median(entry, 'RenderThreadTime'))} "
                      f"{_fmt(_median(entry, 'GPUTime'))}")
-    lines.append("  (ms: frame times from the game's ticks, median / p95 / max; hitch = frames over 33.3 ms; game, "
+    lines.append("  (ms: frame times from the CSV profiler, median / p95 / max; hitch = frames over 33.3 ms; game, "
                  "render and GPU are CSV profiler medians)")
     for name, entry in summary["views"].items():
         gpu = entry.get("gpu")

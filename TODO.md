@@ -126,8 +126,10 @@ material validator is off by default); checking only the files a commit changes;
 process at a real resolution, visits fixed views, and records per view: frame times, a `ProfileGPU` pass tree and a
 screenshot; `perf compare` then gives per-view and per-pass deltas. The issue's author has it working as project
 scripts on a UE 5.6 game and offered a pull request.
-- [x] Done 2026-11-29 on UE 5.6.1 ([docs](docs/performance.md#tours-a-standalone-game-view-by-view)).
-- [ ] Untried: 5.7 and 5.8 (the ProfileGPU table may change), a packaged game (`-game` of the editor binary only).
+- [x] Done 2026-11-29 on UE 5.6.1 ([docs](docs/performance.md#tours-a-standalone-game-view-by-view)), checked on
+  UE 5.8.3 2026-12-08 (merged in #32).
+- [ ] Untried: 5.7, a packaged game (`-game` of the editor binary only). A pass tree from several ProfileGPU frames
+  per view: one frame's pass times jump by about a millisecond between runs.
 
 ### [ ] Project settings: `ue.py config get|set|list`
 - Knows which ini a section lives in (Engine, Game, Input, Scalability, per-platform) and writes the project's
