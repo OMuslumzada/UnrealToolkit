@@ -23,12 +23,16 @@ What it does with each file:
   result gets the current file's endings back. A file one person saved with CRLF and another with LF no longer
   conflicts as a whole.
 - **A clean merge** is written and the tool exits 0; dv marks the file merged.
-- **A conflict of `#include` lines only** (two people adding includes at the same place, the commonest conflict in
-  Unreal C++) is resolved by keeping both blocks, incoming first. A side that removed includes doesn't count, so a
-  deleted include is never brought back.
+- **A conflict in which both sides only added `#include` lines** (two people adding includes at the same place, the
+  commonest conflict in Unreal C++) is resolved by keeping both blocks, incoming first, each line once. It is resolved
+  only when every include the ancestor had there is still on both sides: an include one side removed or changed (a
+  renamed header, or the same line edited two ways) leaves the conflict for a person, so a deleted include is never
+  brought back.
 - **Any other conflict** is written with its conflict markers and the tool exits 1, so dv leaves the file open: fix the
-  markers by hand (or in the web app) and finish the merge.
-- Exit 2 when it can't merge at all (a missing file, no `git` on PATH); then it writes nothing.
+  markers by hand (or in the web app) and finish the merge. The markers are diff3 style: between `|||||||` and
+  `=======` is what the ancestor had.
+- Exit 2 when it can't merge at all (a missing file, no `git` on PATH); then it writes nothing. A UTF-16 file (Unreal
+  writes some `.ini` files that way) is binary to git, so it ends here too and is left to dv.
 
 It needs Python 3 and git on PATH, nothing else.
 
@@ -52,5 +56,9 @@ hand. The tests (`tests/test_dv_merge_tool.py`) run `git merge-file` on Windows 
   --conflict_resolution merge-tool` is the way to finish it from the command line.
 - **CRLF against LF:** a file saved with CRLF on one side and LF on the other conflicted from the first line to the
   last, though only a few lines really differed. Normalise before merging, restore after.
+- **Keeping both sides of an `#include` conflict without the ancestor** brought back an include one side had replaced
+  (the ancestor's `B.h`, changed to `C.h` on one side while the other added `D.h` after it, came out as `B.h`, `D.h`,
+  `C.h`). The tool now asks `git merge-file` for `--diff3`; `-c merge.conflictStyle=diff3` had no effect on
+  `merge-file` (git 2.53). diff3 output also repeats lines both sides added, hence "each line once".
 - **A scratch copy deep in the user profile** (for the preview above) broke Windows' 260-character path limit on
   Unreal's long source paths. A short root such as `C:\m` works.

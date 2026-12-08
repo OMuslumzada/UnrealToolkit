@@ -3,18 +3,21 @@
 Register it once per machine (the pattern picks the files it handles):
 
     dv merge-tool add --name uetk-text --pattern "\\.(h|hpp|cpp|cs|ini|py|md|txt|json)$" \\
-        --cmd "python <toolkit>/scripts/dv_merge_tool.py $ANCESTOR $CURRENT $INCOMING $RESULT"
+        --cmd 'python <toolkit>/scripts/dv_merge_tool.py $ANCESTOR $CURRENT $INCOMING $RESULT'
     dv merge-tool -l                  # list the configured tools
     dv merge-tool -d uetk-text        # remove it
+
+The single quotes keep the shell from expanding $ANCESTOR and the others; dv fills them in.
 
 It runs `git merge-file` on the three versions with their line endings normalised to LF, so a file saved with CRLF on
 one side and LF on the other no longer conflicts as a whole. The result gets the current file's line endings back.
 
 - A clean merge writes the result and exits 0.
-- A conflict whose every hunk is a block of `#include` lines on both sides (two people adding includes at the same
-  place) is resolved by keeping both blocks, incoming first; exit 0.
-- Any other conflict is written with its conflict markers and the tool exits 1, so dv leaves the file open for a
-  manual merge.
+- A conflict in which both sides only added `#include` lines (two people adding includes at the same place) is
+  resolved by keeping both blocks, incoming first, each line once; exit 0. If either side removed or changed an
+  include the ancestor had, the conflict is left for a person.
+- Any other conflict is written with its conflict markers (diff3 style, with the ancestor's lines) and the tool exits
+  1, so dv leaves the file open for a manual merge.
 - Exit 2 when it can't merge at all (missing file, no git); then nothing is written.
 
 Standard library only; needs git on PATH. See docs/source-control.md.
@@ -27,9 +30,10 @@ import tempfile
 
 LABELS = ("current", "ancestor", "incoming")
 
-# One conflict hunk: <<<<<<< current / [||||||| ancestor (diff3 style)] / ======= / >>>>>>> incoming.
+# One conflict hunk: <<<<<<< current / ||||||| ancestor (diff3 style) / ======= / >>>>>>> incoming.
 HUNK = re.compile(
-    rb"^<<<<<<<[^\n]*\n(?P<current>.*?)(?:^\|\|\|\|\|\|\|[^\n]*\n.*?)?^=======\n(?P<incoming>.*?)^>>>>>>>[^\n]*\n",
+    rb"^<<<<<<<[^\n]*\n(?P<current>.*?)(?:^\|\|\|\|\|\|\|[^\n]*\n(?P<ancestor>.*?))?^=======\n(?P<incoming>.*?)"
+    rb"^>>>>>>>[^\n]*\n",
     re.S | re.M,
 )
 
@@ -51,15 +55,38 @@ def only_includes(block):
     return bool(lines) and all(line.startswith(b"#include") for line in lines)
 
 
+def block_lines(block):
+    """The block's lines, each ending in a newline."""
+    return [line if line.endswith(b"\n") else line + b"\n" for line in block.splitlines(keepends=True)]
+
+
+def keep_both(ancestor, current, incoming):
+    """The two sides of an #include hunk merged, or None when it isn't safe.
+
+    Safe only when both sides just added lines: every line of the ancestor's block is still on both sides. A line one
+    side removed or changed (an include renamed, or edited both ways) leaves the hunk for a person. The result is the
+    incoming lines, then the current lines incoming doesn't already have (diff3 output repeats lines both sides added).
+    """
+    if ancestor is None or not (only_includes(current) and only_includes(incoming)):
+        return None
+    current_lines, incoming_lines = block_lines(current), block_lines(incoming)
+    on_current = {line.strip() for line in current_lines}
+    on_incoming = {line.strip() for line in incoming_lines}
+    for line in block_lines(ancestor):
+        if line.strip() and not (line.strip() in on_current and line.strip() in on_incoming):
+            return None
+    return b"".join(incoming_lines + [line for line in current_lines if line.strip() not in on_incoming])
+
+
 def resolve_includes(merged):
-    """Resolve the #include-only hunks of a merge-file result. Returns (bytes, number of hunks left)."""
+    """Resolve the #include-only hunks of a diff3-style merge-file result. Returns (bytes, number of hunks left)."""
     left = 0
 
     def resolve(match):
         nonlocal left
-        current, incoming = match.group("current"), match.group("incoming")
-        if only_includes(current) and only_includes(incoming):
-            return incoming + current
+        resolved = keep_both(match.group("ancestor"), match.group("current"), match.group("incoming"))
+        if resolved is not None:
+            return resolved
         left += 1
         return match.group(0)
 
@@ -67,7 +94,10 @@ def resolve_includes(merged):
 
 
 def git_merge_file(ancestor, current, incoming):
-    """Three-way merge of LF bytes with `git merge-file -p`. Returns (merged bytes, conflict count)."""
+    """Three-way merge of LF bytes with `git merge-file -p --diff3`. Returns (merged bytes, conflict count).
+
+    diff3 style puts the ancestor's lines in each conflict, which resolve_includes needs. merge-file doesn't read
+    `merge.conflictStyle`, so the flag is passed."""
     with tempfile.TemporaryDirectory(prefix="dv-merge-") as tmp:
         paths = []
         for name, data in zip(LABELS, (current, ancestor, incoming)):
@@ -78,7 +108,7 @@ def git_merge_file(ancestor, current, incoming):
         labels = [arg for name in LABELS for arg in ("-L", name)]
         try:
             run = subprocess.run(
-                ["git", "-c", "merge.conflictStyle=merge", "merge-file", "-p", *labels, *paths],
+                ["git", "merge-file", "-p", "--diff3", *labels, *paths],
                 capture_output=True,
             )
         except FileNotFoundError:

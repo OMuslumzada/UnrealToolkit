@@ -106,6 +106,31 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(b"<<<<<<<", result)
 
+    def test_include_replaced_on_one_side_is_left_alone(self):
+        # Current replaced B.h with C.h; incoming added D.h after B.h. Keeping both sides would bring B.h back.
+        base = b"#include \"A.h\"\n#include \"B.h\"\nint x;\n"
+        current = b"#include \"A.h\"\n#include \"C.h\"\nint x;\n"
+        incoming = b"#include \"A.h\"\n#include \"B.h\"\n#include \"D.h\"\nint x;\n"
+        code, result, _ = self.run_tool(base, current, incoming)
+        self.assertEqual(code, 1)
+        self.assertIn(b"<<<<<<<", result)
+
+    def test_include_changed_both_ways_is_left_alone(self):
+        base = b"#include \"Old.h\"\nint x;\n"
+        current = b"#include \"NewA.h\"\nint x;\n"
+        incoming = b"#include \"NewB.h\"\nint x;\n"
+        code, result, _ = self.run_tool(base, current, incoming)
+        self.assertEqual(code, 1)
+        self.assertIn(b"<<<<<<<", result)
+
+    def test_include_added_on_both_sides_appears_once(self):
+        current = BASE.replace(b"#include \"A.h\"\n", b"#include \"A.h\"\n#include \"X.h\"\n#include \"Mine.h\"\n")
+        incoming = BASE.replace(b"#include \"A.h\"\n", b"#include \"A.h\"\n#include \"X.h\"\n#include \"Theirs.h\"\n")
+        code, result, _ = self.run_tool(BASE, current, incoming)
+        self.assertEqual(code, 0)
+        self.assertEqual(result.count(b"#include \"X.h\""), 1)
+        self.assertIn(b"#include \"X.h\"\n#include \"Theirs.h\"\n#include \"Mine.h\"\n", result)
+
     def test_missing_file_exits_2_and_writes_nothing(self):
         result = self.dir / "result.cpp"
         err = io.StringIO()
@@ -137,6 +162,11 @@ class HelpersTest(unittest.TestCase):
         result, left = tool.resolve_includes(merged)
         self.assertEqual(left, 0)
         self.assertEqual(result, b"x\n#include \"T.h\"\n#include \"M.h\"\ny\n")
+
+    def test_resolve_includes_needs_the_ancestor(self):
+        # Without a ||||||| section nothing says whether a side removed an include, so the hunk stays.
+        merged = b"<<<<<<< current\n#include \"M.h\"\n=======\n#include \"T.h\"\n>>>>>>> incoming\n"
+        self.assertEqual(tool.resolve_includes(merged), (merged, 1))
 
 
 if __name__ == "__main__":
