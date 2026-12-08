@@ -33,6 +33,8 @@ Reach for these first:
 - Content: `ue.py mat`, `ue.py input`, `ue.py import`, `ue.py ui create`, `ue.py vfx` build assets from JSON specs,
   and `describe` reads any asset back as a spec. Blueprints: `ue.py bpdump` (all as text), `bpedit` in `ue.py py`.
 - Checks: `ue.py validate` (exit code 1 on errors), `ue.py test` (automation tests, headless).
+- Settings: `ue.py config get|set|unset|list` instead of editing ini files by hand: it writes the right file and
+  warns when a later file or a higher-priority console variable setting overrides the value.
 - Performance: `ue.py perf run` (frame-time medians, A/B with `perf compare`); `ue.py trace run` (an Unreal
   Insights trace, summarized: the heaviest timers per thread and what ran in the slowest frames); `ue.py mem run`
   (a memory report: objects by class, GPU resources, textures, meshes).

@@ -82,6 +82,7 @@ with the editor's rights (your files, network, project). It's meant for your own
 | Menus and HUD in the running game; Widget Blueprints from a spec | `ue.py ui tree`, `ui click "Save game"`, `ui type PlayerName Ada`, `ui wait Paused`, `ui create WBP_X --spec m.json` ([Menus and HUD](docs/ui.md)) |
 | Import meshes, animations, textures and sounds (folders too) with presets; reimport what changed | `ue.py import D:/Art --to /Game/Art`, `import --status /Game/Art`, `import --reimport /Game/Art` ([Importing](docs/importing.md)) |
 | Check the project before a commit or in CI (exit code 1 on errors) | `ue.py validate [/Game/Folder]`, `--checks all`, `--json`, `--fix-redirectors` ([Validating the project](docs/validation.md)) |
+| Project settings and console variables in the ini files: where a value comes from, set it in the right file, and why it won't apply | `ue.py config get r.Lumen.HardwareRayTracing`, `config set /Script/EngineSettings.GameMapsSettings GameDefaultMap /Game/M.M`, `config list /Script/Engine.RendererSettings`, `--live` ([Project settings](docs/config.md)) |
 | Hung editor | `ue.py kill` (loses unsaved work; check `ueh.dirty()` first) |
 | Bridge in self-launched editors | `ue.py bridge install` / `uninstall` (per-user `UE_PYTHONPATH`) |
 
@@ -142,6 +143,7 @@ One page per feature, each ending with what it was checked on and what tripped u
 - [Spawning into the running game](docs/spawning.md)
 - [Importing](docs/importing.md)
 - [Validating the project](docs/validation.md)
+- [Project settings](docs/config.md)
 - [VFX (Niagara)](docs/vfx.md)
 - [Multiplayer sessions](docs/multiplayer.md)
 - [Performance runs](docs/performance.md)

@@ -151,6 +151,15 @@ def plan(r):
     add(s, "snapshot status", _change_snapshot_files, check=_snapshot_status)
     add(s, "snapshot restore", ["snapshot", "restore", "--name", "selftest"], expect=(r"^Restored ",),
         check=_snapshot_restored)
+    add(s, "config list", ["config", "list"], expect=(r"^\s+\* ProjectDefault\s+Config/DefaultEngine\.ini",))
+    add(s, "config get", ["config", "get", "/Script/EngineSettings.GameMapsSettings", "GameDefaultMap"],
+        expect=(r"^\s+= /Game/", r"ProjectDefault\s+GameDefaultMap="))
+    add(s, "config set", ["config", "set", "SystemSettings", "r.SelfTest.Config", "1"],
+        expect=(r"Config/DefaultEngine\.ini: \[SystemSettings\] r\.SelfTest\.Config=1", r"resolves to: 1$"))
+    add(s, "config get (cvar)", ["config", "get", "r.SelfTest.Config"],
+        expect=(r"= 1\s+from Engine \[SystemSettings\] \(SystemSettingsIni\)",))
+    add(s, "config unset", ["config", "unset", "r.SelfTest.Config"], expect=(r"removed 1 line",),
+        check=_config_clean)
     add(s, "plugins install", ["plugins", "install"])
     add(s, "plugins status", ["plugins", "status"], expect=(r"^UETKEditor\s+(installed|built)", r"^UETKVfx\s+"))
     add(s, "genproject", ["genproject"], timeout=900)
@@ -271,6 +280,16 @@ cube.get_actor_label()
     add(s, "render asset", ["render", "asset", MAT_INST, "--out", str(png("asset"))], files=(png("asset"),))
     add(s, "render widget", ["render", "widget", WBP, "--out", str(png("widget"))], files=(png("widget"),))
     add(s, "save", ["save"], reject=(r"still_dirty\": \[[^\]]",))
+
+    add(s, "config get --live", ["config", "get", "r.Shadow.Virtual.Enable", "--live"],
+        expect=(r"^\s+editor now: \d, last set by \w+",))
+    add(s, "config get --live (section)", ["config", "get", "/Script/EngineSettings.GameMapsSettings",
+                                           "GameDefaultMap", "--live"],
+        expect=(r"editor's loaded config: /Game/",), reject=(r"differs from the files", r"reads its settings from"))
+    add(s, "config set (editor running)", ["config", "set", "SystemSettings", "r.SelfTest.Config", "1"],
+        expect=(r"warning: the running editor read its ini files when it started",))
+    add(s, "config unset (editor running)", ["config", "unset", "r.SelfTest.Config"], expect=(r"removed 1 line",),
+        check=_config_clean)
 
     add(s, "validate", ["validate", ROOT], expect=(r"^ok: 0 error",))
     add(s, "make a redirector", py(f"""
@@ -439,6 +458,14 @@ def _snapshot_restored(r):
         return "added.txt is still there after the restore"
     kept = (state / "kept.txt").read_text(encoding="utf-8") if (state / "kept.txt").exists() else None
     return None if kept == "original\n" else f"kept.txt holds {kept!r} after the restore, not 'original'"
+
+
+def _config_clean(r):
+    ini = r.project / "Config/DefaultEngine.ini"
+    text = ini.read_text(encoding="utf-8", errors="replace") if ini.exists() else ""
+    if "r.SelfTest.Config" in text:
+        return "r.SelfTest.Config is still in DefaultEngine.ini after unset"
+    return "unset left an empty [SystemSettings] section" if "[SystemSettings]\n\n" in text + "\n" else None
 
 
 def _bpdump_has_selftest(r):

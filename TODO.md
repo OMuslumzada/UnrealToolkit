@@ -9,7 +9,7 @@ holds small tasks that don't (tests of the engine-free code, CI, packaging, docs
 The open ones each have an issue: comment there to take one, so nobody else starts it
 ([CONTRIBUTING.md](CONTRIBUTING.md#finding-something-to-work-on)).
 
-**Next up.** With Unreal Engine: project settings (`ue.py config`, section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
+**Next up.** With Unreal Engine: gameplay tags (section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
 
 **How new features should work** (the same way `vfx` and `bpedit` already do):
 - An `editor/` Python helper, plus a `ue.py` command when it's useful from the shell.
@@ -131,7 +131,11 @@ scripts on a UE 5.6 game and offered a pull request.
 - [ ] Untried: 5.7, a packaged game (`-game` of the editor binary only). A pass tree from several ProfileGPU frames
   per view: one frame's pass times jump by about a millisecond between runs.
 
-### [ ] Project settings: `ue.py config get|set|list`
+### [x] Project settings: `ue.py config get|set|list`
+Done 2026-12-09: `ue.py config get|set|unset|list` / `uetk/config.py`, `UETKConfigLibrary` for `--live`
+([docs/config.md](docs/config.md)), checked on 5.8.3. Still open: 5.6 and 5.7; plugins' own config files;
+editing array lines (`+Key=`) through the command.
+
 - Knows which ini a section lives in (Engine, Game, Input, Scalability, per-platform) and writes the project's
   `Default*.ini`.
 - Warns when a setting can't take effect from that file (a scalability ini only sets scalability cvars; project

@@ -22,6 +22,8 @@ Multiplayer    net start|status|stop|logs|run (server + clients as game processe
 Content        mat, input, import, ui (materials, Enhanced Input, importing, UMG: specs in, assets out)
 Checks         validate (Data Validation, Blueprint compiles, broken references, redirectors, textures, map check;
                exit code 1 on errors, for commit hooks and CI)
+Settings       config get|set|unset|list (ini files resolved as the engine combines them; console variable
+               priorities; warns when a value won't take effect)
 """
 import argparse
 import json
@@ -794,6 +796,143 @@ def cmd_validate(p, args):
     return 1 if out["result"]["failed"] else 0
 
 
+def cmd_config(p, args):
+    from uetk import config, procs
+    names = list(args.names)
+    want = {"get": (1, 2), "set": (2, 3), "unset": (1, 2), "list": (0, 1)}[args.action]
+    if not want[0] <= len(names) <= want[1]:
+        raise ToolkitError({"get": "`config get` takes CVAR, or SECTION KEY",
+                            "set": "`config set` takes CVAR VALUE, or SECTION KEY VALUE",
+                            "unset": "`config unset` takes CVAR, or SECTION KEY",
+                            "list": "`config list` takes an optional SECTION"}[args.action])
+    saved = "Windows" if args.game else "WindowsEditor"
+    platform = args.platform or "Windows"
+    running = bool(procs.editor_pids(p))
+
+    def live(ini_type=None, section=None, key=None, cvar=None):
+        if not (args.live or (running and args.action in ("set", "unset"))):
+            return None
+        if not running:
+            raise ToolkitError("--live needs a running editor (`ue.py editor start`)")
+        resp = Bridge(p).call(config.live_code(ini_type, section, key, cvar), timeout=60)
+        if not resp["ok"]:
+            if args.live:
+                _print_response(resp, "errors")
+                raise ToolkitError("the editor couldn't answer; is the UETKEditor plugin built? (`ue.py plugins "
+                                   "install`, then `ue.py build`)")
+            return None
+        out = resp["result"]
+        info = {}
+        if out.get("cvar", {}).get("exists"):
+            info.update(value=out["cvar"]["value"], set_by=out["cvar"]["set_by"], read_only=out["cvar"]["read_only"])
+        if "config" in out:
+            info["config_values"] = out["config"]["values"]
+        if out.get("class", {}).get("exists"):
+            info["class_config"] = out["class"]["class_config"]
+        info["raw"] = out
+        return info
+
+    if args.action == "list":
+        if not names:
+            ini_type = config.pick_type(p, "", args.type or "Engine")
+            files = config.layers(p, ini_type, platform, saved)
+            if args.json:
+                print(_dumps([{"layer": n, "file": str(f), "exists": f.exists()} for n, f in files]))
+                return 0
+            print(f"{ini_type} ini files, in the order the engine reads them (later ones win):")
+            for name, path in files:
+                print(f"  {'*' if path.exists() else ' '} {name:26} {config.short_path(p, path)}")
+            print("  (* exists. Other types: " + ", ".join(config.ini_types(p)) + ")")
+            return 0
+        section = names[0]
+        ini_type = config.pick_type(p, section, args.type)
+        keys = config.resolve_section(p, ini_type, section, platform, saved)
+        if args.json:
+            print(_dumps({"type": ini_type, "section": section, "keys": keys}))
+            return 0
+        print(f"[{section}] ({ini_type}): {len(keys)} key(s)")
+        for key, info in keys.items():
+            print(f"  {key} = {config.format_value(info['values'])}   ({info['layer']})")
+        return 0
+
+    if args.section and args.action in ("set", "unset") and len(names) == want[0]:
+        names = [args.section] + names  # a console variable written to a chosen section
+    is_cvar = len(names) == want[0] and config.looks_like_cvar(names[0])
+    if is_cvar:
+        cvar = names[0]
+        if args.action == "get":
+            sources = config.cvar_sources(p, cvar, platform, saved)
+            info = live(cvar=cvar)
+            if args.json:
+                print(_dumps({"cvar": cvar, "sources": sources, "live": info}))
+                return 0
+            winner = config.cvar_winner(sources)
+            print(cvar)
+            if winner:
+                print(f"  = {config.format_value(winner['values'])}   from {winner['where']} ({winner['set_by']})")
+            elif sources:
+                print("  = depends on the scalability level or device profile in use")
+            else:
+                print("  no ini file sets it: the code's default (or the command line, or a console command)")
+            if sources:
+                print("  set in (highest priority first; a higher priority wins whatever the file order):")
+                for s in sources:
+                    print(f"  {s['priority']:3} {s['set_by']:18} {s['where']}: {config.format_value(s['values'])}")
+                    for line in config.format_trace(p, s["trace"], cvar if s["type"] != "DeviceProfiles" else "CVars"):
+                        print("    " + line)
+            if info:
+                print(f"  editor now: {info.get('value', '(no such variable)')}"
+                      + (f", last set by {info['set_by']}" if info.get("set_by") else "")
+                      + (", read-only after startup" if info.get("read_only") else ""))
+            return 0
+        sources = config.cvar_sources(p, cvar)
+        section = next((s["section"] for s in sources if s["type"] == "Engine" and s["set_by"] == "ProjectSetting"),
+                       "SystemSettings")
+        ini_type = "Engine"
+        if args.action == "set":
+            names = [section, cvar, names[1]]
+        else:
+            names = [section, cvar]
+    section, key = names[0], names[1]
+    ini_type = config.pick_type(p, section, args.type) if not is_cvar else "Engine"
+    if args.action == "get":
+        r = config.resolve(p, ini_type, section, key, platform, saved)
+        info = live(ini_type, section, key, key if config.looks_like_cvar(key) else None)
+        if args.json:
+            print(_dumps({"type": ini_type, "section": section, "key": key, **r, "live": info}))
+            return 0
+        print(f"[{section}] {key}  ({ini_type})")
+        print(f"  = {config.format_value(r['values'])}")
+        for line in config.format_trace(p, r["trace"], key):
+            print(line)
+        if info:
+            if "config_values" in info:
+                print(f"  editor's loaded config: {config.format_value(info['config_values'])}"
+                      + ("   (differs from the files: changed since it started?)"
+                         if info["config_values"] != r["values"] else ""))
+            if "value" in info:
+                print(f"  console variable now: {info['value']}, last set by {info['set_by']}")
+            if info.get("class_config") and info["class_config"].casefold() != ini_type.casefold():
+                print(f"  warning: {section} reads its settings from {info['class_config']} ini files, not {ini_type}")
+        return 0
+    target = config.target_file(p, ini_type, args.platform)
+    if args.action == "set":
+        value = names[2]
+        action = config.write(target, section, key, value)
+    else:
+        value = None
+        action = config.write(target, section, key, remove=True)
+    print(f"{config.short_path(p, target)}: [{section}] {key}" + (f"={value}" if value is not None else "")
+          + f" ({action})")
+    info = live(ini_type, section, key, key if config.looks_like_cvar(key) else None) if running else None
+    r = config.resolve(p, ini_type, section, key, platform, saved)
+    print(f"  {ini_type} now resolves to: {config.format_value(r['values'])}")
+    warnings = config.check(p, ini_type, section, key, value, args.platform, running, info)
+    for w in warnings:
+        print("  warning: " + w)
+    return 0
+
+
 def cmd_exec(p, args):
     code = f"ueh.console({args.command!r}, pie={args.pie})"
     return _print_response(Bridge(p).call(code, timeout=args.timeout), "all")
@@ -1297,6 +1436,23 @@ def build_parser():
     s.add_argument("--limit", type=int, default=200, help="most findings in the text report (default 200)")
     s.add_argument("--timeout", type=float, default=3600)
     s.set_defaults(fn=cmd_validate)
+
+    s = sub.add_parser("config", help="project settings in the ini files, resolved the way the engine combines them: "
+                                      "get, set, unset, list (uetk/config.py)")
+    s.add_argument("action", choices=["get", "set", "unset", "list"])
+    s.add_argument("names", nargs="*", help="get/unset: CVAR, or SECTION KEY; set: CVAR VALUE, or SECTION KEY VALUE; "
+                                            "list: a SECTION (none: the files of --type)")
+    s.add_argument("--type", help="the ini type (Engine, Game, Input, Scalability, ...; default: the one whose files "
+                                  "have the section)")
+    s.add_argument("--platform", help="set/unset: write Config/<P>/<P><Type>.ini instead of Default<Type>.ini; "
+                                      "get/list: the platform to resolve for (default Windows)")
+    s.add_argument("--section", help="set: write a console variable to this section instead of choosing one")
+    s.add_argument("--game", action="store_true", help="get/list: resolve as a game does (Saved/Config/Windows), "
+                                                       "not as the editor (Saved/Config/WindowsEditor)")
+    s.add_argument("--live", action="store_true", help="get: also ask the running editor (needs the UETKEditor "
+                                                       "plugin)")
+    s.add_argument("--json", action="store_true", help="get/list: data instead of text")
+    s.set_defaults(fn=cmd_config)
 
     s = sub.add_parser("exec", help="run a console command in the editor (or PIE with --pie)")
     s.add_argument("command")

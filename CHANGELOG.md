@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Project settings:** `ue.py config get|set|unset|list` reads the ini files the way the engine combines them (every
+  layer from `Base.ini` to the Saved file, and the `+ - . !` array commands) and prints which file set a value. Console
+  variables are listed by priority, from scalability to the engine's `ConsoleVariables.ini`. `set` writes the right
+  section of `Default<Type>.ini`, keeping its encoding, and warns when a later file, a higher priority or a running
+  editor keeps the value from applying; `--live` asks the editor (UETKEditor's `UETKConfigLibrary`)
+  ([Project settings](docs/config.md)).
 - **Diversion merge tool:** `scripts/dv_merge_tool.py` for `dv update --conflict_resolution merge-tool`: `git merge-file`
   with line endings normalised (CRLF against LF no longer conflicts as a whole), conflicts where both sides only added
   `#include` lines resolved by keeping both, anything else left with its markers ([Source control](docs/source-control.md)).

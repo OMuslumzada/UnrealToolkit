@@ -31,6 +31,8 @@ Multiplayer    net start|status|stop|logs|run (server + clients as game processe
 Content        mat, input, import, ui (materials, Enhanced Input, importing, UMG: specs in, assets out)
 Checks         validate (Data Validation, Blueprint compiles, broken references, redirectors, textures, map check;
                exit code 1 on errors, for commit hooks and CI)
+Settings       config get|set|unset|list (ini files resolved as the engine combines them; console variable
+               priorities; warns when a value won't take effect)
 ```
 
 ## Options for every command
@@ -72,6 +74,7 @@ ue.py [--version] [--project PROJECT] [--instance INSTANCE] COMMAND ...
 - [`import`](#import): import meshes, animations, textures and sounds (files or whole folders) with presets; reimport the ones whose source changed (editor/importer.py)
 - [`ui`](#ui): UMG in the running game (PIE or --instance): the widgets on screen, click, type, set values, read text, wait for a widget; and Widget Blueprints from a spec (editor/ui.py)
 - [`validate`](#validate): check the project: Data Validation, Blueprint compile errors, broken references, redirectors, texture sizes, map check (also unused assets and naming, opt-in); exit code 1 on errors (editor/validate.py)
+- [`config`](#config): project settings in the ini files, resolved the way the engine combines them: get, set, unset, list (uetk/config.py)
 - [`exec`](#exec): run a console command in the editor (or PIE with --pie)
 - [`wait`](#wait): block until a Python condition is true in the editor, or N s of game time pass
 - [`snapshot`](#snapshot): copy files/folders away and put them back exactly (save games, configs)
@@ -554,6 +557,25 @@ ue.py validate [paths ...] [--checks CHECKS] [--skip SKIP] [--maps MAPS [MAPS ..
 | `--json` | every finding as JSON instead of the text report |
 | `--limit` LIMIT | most findings in the text report (default 200) |
 | `--timeout` TIMEOUT | Default: `3600`. |
+
+### config
+
+project settings in the ini files, resolved the way the engine combines them: get, set, unset, list (uetk/config.py)
+
+```text
+ue.py config {get,set,unset,list} [names ...] [--type TYPE] [--platform PLATFORM] [--section SECTION] [--game] [--live] [--json]
+```
+
+| Argument | Description |
+|---|---|
+| `action` | One of: `get`, `set`, `unset`, `list`. |
+| `names` | get/unset: CVAR, or SECTION KEY; set: CVAR VALUE, or SECTION KEY VALUE; list: a SECTION (none: the files of --type) |
+| `--type` TYPE | the ini type (Engine, Game, Input, Scalability, ...; default: the one whose files have the section) |
+| `--platform` PLATFORM | set/unset: write Config/&lt;P&gt;/&lt;P&gt;&lt;Type&gt;.ini instead of Default&lt;Type&gt;.ini; get/list: the platform to resolve for (default Windows) |
+| `--section` SECTION | set: write a console variable to this section instead of choosing one |
+| `--game` | get/list: resolve as a game does (Saved/Config/Windows), not as the editor (Saved/Config/WindowsEditor) |
+| `--live` | get: also ask the running editor (needs the UETKEditor plugin) |
+| `--json` | get/list: data instead of text |
 
 ### exec
 
