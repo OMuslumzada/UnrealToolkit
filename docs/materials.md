@@ -68,3 +68,12 @@ ue.py mat nodes noise                                                # node clas
     period to 0, which is radians.
   - `unreal.Vector4f()` takes no constructor arguments; set x, y, z and w with `set_editor_property`.
   - UFUNCTIONs of C++ libraries are snake_case in Python (`DescribeGraph` is `describe_graph`).
+  - **A new material for a skeletal mesh needs `used_with_skeletal_mesh` set and saved** (or the other usage flags it
+    will meet: Niagara, instanced static meshes, ...). The editor sets a missing flag on the fly, so PIE looks right,
+    but a cooked build has no skinned shaders for it: the mesh draws the default grid material and the game's log says
+    `Material ... missing usage flag SkeletalMesh! Default Material will be used in game`. A material instance takes
+    the flag from its parent material, so set it on the parent. Check a packaged build's log for `usage flag`.
+  - **Pre-Skinned Local Position is a vertex-shader input.** Wired straight into a pixel input (emissive, a mask),
+    the material fails to compile, and the log says only "Failed to compile Material for platform ...". Pass it
+    through a `VertexInterpolator` (`VS` in, its output to the pixel side). It gives a skeletal mesh's bind-pose
+    position, useful for masking a part by height or side (a light bar above a car's roof; 2026-12-03).

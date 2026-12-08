@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-- **Performance tours:** `ue.py perf tour [LABEL] --map M --views views.json` starts the game standalone (`-game`, no editor sharing the frame), visits fixed views and records each one's frame times, CSV profiler medians, ProfileGPU pass tree and a screenshot; `perf compare` of two tours prints per-view deltas and the GPU passes that moved most ([Tours](docs/performance.md#tours-a-standalone-game-view-by-view), #27).
+- **Diversion merge tool:** `scripts/dv_merge_tool.py` for `dv update --conflict_resolution merge-tool`: `git merge-file`
+  with line endings normalised (CRLF against LF no longer conflicts as a whole), conflicts where both sides only added
+  `#include` lines resolved by keeping both, anything else left with its markers ([Source control](docs/source-control.md)).
+- **Performance tours:** `ue.py perf tour [LABEL] --map M --views views.json` starts the game standalone (`-game`, no
+  editor sharing the frame), visits fixed views and records each one's frame times, CSV profiler medians, ProfileGPU
+  pass tree and a screenshot; `perf compare` of two tours prints per-view deltas and the GPU passes that moved most
+  ([Tours](docs/performance.md#tours-a-standalone-game-view-by-view), #27).
 - **Traces:** `ue.py trace run|start|stop|summarize|list|open` records an Unreal Insights trace of the editor, PIE or
   a `ue.py net` game process and summarizes it without opening Insights: frame times and waiting per thread (game,
   render, GPU), the timers with the most exclusive time, and where the time went in the slowest game frames
@@ -14,6 +20,7 @@
   against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
   files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.
 - `ueh` imports in a `-game` process, which has no `EditorAssetLibrary`.
+- `perf.parse_csv` reads a packaged game's `-csvCaptureFrames` capture, whose rows pass csv's 128 KB field limit.
 - `bpdump` lists the components a Blueprint adds, and what each is attached to. The export now includes the
   construction script (`<name>.scs.t3d`), which belongs to the generated class, so the section was always empty.
 

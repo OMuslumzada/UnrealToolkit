@@ -164,9 +164,10 @@ A packaged game has no Python, so the bridge can't reach it.
 ### [ ] Source control
 - Perforce: files under Perforce are read-only until checked out. Check out before save, mark new files for add,
   revert. Git LFS: lock before editing a binary asset.
-- Diversion (`dv`) ([#28](https://github.com/zeagleee/UnrealToolkit/issues/28)): a standard-library merge tool for
-  `dv merge-tool` (line endings normalized, `git merge-file`, `#include`-only conflicts resolved), and a way to
-  register it. The issue's author has it working on a UE 5.6 project and offered a pull request.
+- [x] Diversion (`dv`) ([#28](https://github.com/zeagleee/UnrealToolkit/issues/28)): done 2026-12-08 in #31,
+  `scripts/dv_merge_tool.py` ([docs/source-control.md](docs/source-control.md)): `git merge-file` with line endings
+  normalized, conflicts where both sides only added `#include` lines resolved. Still open: a `ue.py vcs` command and
+  an automated dry run of a `dv update`.
 
 Bigger or more specialized, later:
 - [ ] World Partition, data layers, level instances; HLOD builds

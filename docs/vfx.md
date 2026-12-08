@@ -67,3 +67,29 @@ What tripped up the first version (UE 5.8, 2026-11-22):
 - **API differences across versions:** 5.6 has `FStringOutputDevice` in `Containers/UnrealString.h` and a
   `SetDataInterfaceValue` that takes an instance and `check()`s its class; 5.6/5.7 lack
   `FNiagaraEditorUtilities::UserParameters::AddUserParameterToSystem` (add to `GetExposedParameters()` directly).
+
+What a game in daylight taught (UE 5.8, 2026-12-01):
+- **Judge effects in the game's own light, not only in `vfx preview`.** The preview's grey backdrop and fitted camera
+  hide what matters: in a bright, flat-shaded daylight scene, additive glows (the `glow` material) all but vanish and the
+  shared translucent `smoke` reads as faint specks a few metres away. Solid shapes read: a masked sprite cut from a
+  white-on-black mask (ring, star, disc), unlit in the particle colour for graphic shapes, lit for puffs of smoke and
+  dust (an unlit grey goes near-white wherever the exposure is brighter, e.g. indoors). A masked sprite can't fade:
+  shrink it to zero with `size_over_life` instead.
+- **Evenly spaced particles on a ring:** shape `ring` with `'Ring / Disc Distribution Mode': 'Direct'` and
+  `'U Position': {'expression': 'Particles.UniqueID * 0.2'}` (for 5 particles). Its default `U Position` is linked to
+  `Emitter.Age`; `'Uniform'` spread them over the disc instead.
+- **`RotateAroundPoint` (Spawn/Location/V2) in particle update didn't orbit anything here:** its `Radius` isn't a
+  settable input in the default mode (the spec's value is silently skipped), and with `Orbit Input Position` on the
+  particles stayed still. Spinning the component from code (one `AddLocalRotation` or world rotation per tick) is
+  simpler and reliable.
+- **A velocity cone that follows the component:** in a world-space emitter, set the Add Velocity module's
+  `Rotation Mode` to `Matrix` (its matrix defaults to `Engine.Owner.SystemLocalToWorld`), then turn the component.
+- **A spec's spawn rate can be a user parameter:** `'spawn': {'rate': {'link': 'User.Rate'}}`, set from code with
+  `UNiagaraComponent::SetVariableFloat("Rate", ...)` (the `User.` prefix is optional).
+- **An emitter under a vehicle's body hides its particles:** they rise into the floor. Put exhausts behind the bodywork.
+- **Effects attached to a bone turn with it:** "above the head" on a ragdolled or flopping body points into the ground.
+  Keep the component on the mesh but set its world location each tick (bone location plus world up) when it should
+  hover.
+- **`EditorAssetLibrary.delete_asset` can report success while the asset stays loaded and its file stays on disk**
+  (a Niagara system the plugin had built and previewed this session). Close the editor and delete the files, or
+  check `does_asset_exist` after deleting.

@@ -25,6 +25,16 @@ ue.py perf list
 - In that background PIE editor, `RenderThreadTime` (and its critical path) was 0 in every frame; the summary says so
   when it happens.
 
+- **A scripted test's own cost:** Python registered with `register_slate_post_tick_callback` (a scripted driver, input
+  injection, a collector) runs inside `Slate::Tick (Time and Widgets)` and shows up as that timer's exclusive time,
+  in PIE and in a game process with the bridge. A per-frame Python driver added about 4 ms of game thread while the
+  game's own work for the same action was about 0.3 ms (UE 5.8, 2026-12-08). Before blaming an action for its game
+  thread, trace it and subtract `Slate::Tick`'s growth; or measure it played by hand.
+- **A packaged game** has no bridge: start it with `-csvCaptureFrames=N` (the capture starts at boot; drop the load's
+  frames) and the map on the command line. From Git Bash, set `MSYS_NO_PATHCONV=1`, or `/Game/...` becomes a
+  Windows path and the game dies at start. `perf.parse_csv` reads these captures (their rows pass csv's 128 KB default
+  field limit).
+
 ## Tours: a standalone game, view by view
 
 `perf run` measures PIE, where the editor shares the game thread and the GPU. `ue.py perf tour [LABEL]` starts the

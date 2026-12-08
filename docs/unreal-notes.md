@@ -179,6 +179,11 @@ Seen on 5.6 between 2026-10 and 2026-11 unless noted.
 - **Seat changes:** replicate any data the client needs for a seat change (an exit spot) in the same actor as the seat
   property, not in an RPC. Properties changed in the same frame arrive together, and their OnReps run after all of them
   are applied; an RPC can arrive later.
+- **One character carrying another** (2026-12-03, UE 5.8) works as a seat:
+  - On the server, attach the carried actor to the carrier's **mesh**, not its capsule: proxies smooth the mesh, so others see the carried body glide along instead of stepping at the network rate.
+  - Turn off its movement and the server's corrections, as for a seat, and its capsule's collision altogether. A query-only capsule in the arms blocks the carrier's own moves and everyone's interaction traces.
+  - A camera sweep from the carried pawn (a third-person or knockdown view) starts inside the carrier's capsule and stops there: ignore the carrier in the sweep.
+  - On the server, the attached actor trails a remote carrier by up to tens of cm while the mesh is smoothed. Measure distances on the owning client's world.
 - **Moves in flight across a server-side state change:** after the server teleports a player out of a seat, the
   client's moves made while it still sat keep arriving for a round trip. Tell them apart by the packed movement mode
   (`UnpackNetworkMovementMode` → `MOVE_None`), and neither correct them nor take them for a moment.
@@ -285,6 +290,9 @@ Seen on 5.6 between 2026-10 and 2026-11 unless noted.
 - **A C++ class without `BlueprintType`** is wrapped as its nearest exposed parent (a `UDataAsset` subclass shows up
   as `DataAsset`, and none of its properties are found), and an enum without it doesn't exist in `unreal` at all.
   Add `BlueprintType`; `unreal.load_class(None, "/Script/Module.Class")` finds the class.
+  A settings class with no `unreal.<Class>` wrapper (a `UDeveloperSettings` subclass) can still be read and set
+  through its default object: `unreal.find_object(None, "/Script/Module.Default__ClassName")`, properties by their
+  C++ names.
 - **`isinstance(c, unreal.ChildActorComponent)` can throw;** compare `c.get_class().get_name()` instead.
 - **`EditorAssetLibrary.load_asset` returns None during PIE** ("The Editor is currently in a play mode"). An import
   earlier in the same script still lands, but nothing after the load runs or saves. Stop PIE before asset scripts.
@@ -329,6 +337,11 @@ Seen on 5.6 between 2026-10 and 2026-11 unless noted.
 - **One File Per Actor on a non-partitioned level:** `LevelEditorSubsystem.new_level(path, False)` makes the level
   without it, and Python can't reach `ULevel`. Call `ULevel::ConvertAllActorsToPackaging(true)` from a small
   BlueprintCallable in your game module (body under `WITH_EDITOR`).
+- **One component under two visible properties with the same name trips a details-panel ensure** (UE 5.8):
+  "Ensure condition failed: PropertyNodeMap.ParentProperty == CurObjectNode" (`DetailLayoutHelpers.cpp`) when the
+  Blueprint editor opens. Component pointers are shown inline, and the panel keys inline objects by their class and
+  the holding property's name: an actor's `VisibleAnywhere Body` and one of its components' `VisibleAnywhere Body`
+  pointing at the same mesh collide. Keep the helper component's copy a plain `UPROPERTY()` (still tracked, not shown).
 - **UHT forbids a `UPROPERTY` name in a child class that a parent already has.** Adding `SprintAction` to the First
   Person template's base character broke its Horror variant, which declares its own. Engine classes count too: a
   `UPROPERTY` named `Cursor` on a `UUserWidget` clashes with `UWidget::Cursor`.
@@ -353,6 +366,24 @@ Seen on 5.6 between 2026-10 and 2026-11 unless noted.
   (a sleeve into a cuff), keep that end's tangent along the axis and put any sag or swing into the other end's tangent:
   the middle moves by (T0 − T1) / 8, so a bend B costs 8·B on one tangent. `SetEndScale` tapers the tube toward that
   end (the scale is interpolated along the spline).
+- **Spline roads from C++ (`OnConstruction` laying `USplineMeshComponent`s along a `USplineComponent`; UE 5.8):**
+  - **A spline mesh made with `NewObject` has no collision:** its constructor sets the `NoCollision` profile. Set one
+    (`BlockAll`). Give the mesh `CTF_UseComplexAsSimple`: the component bends the complex collision with the mesh
+    (`GetPhysicsTriMeshData` deforms the triangles); simple shapes are fitted to the straight mesh. Check with a line
+    trace, not by driving: a vehicle on flat ground under a road looks like one on the road.
+  - **Changes the construction script makes to the spline's own points don't stick** unless the spline has
+    `bInputSplinePointsToConstructionScript` on: after the construction script, the engine puts the points saved
+    before it back (`USplineComponent::ApplyComponentInstanceData`, post-UCS). Needed for snapping a road's ends.
+  - **A script that sets a placed spline's points must also set `bSplineHasBeenEdited`** (Python
+    `spline_has_been_edited`), as dragging in the viewport does. Otherwise the next construction rerun (any property
+    change) resets the spline to the class default's points.
+  - Components made in `OnConstruction` with `CreationMethod = UserConstructionScript` are destroyed and rebuilt on
+    every rerun, saved with the level, and loaded as saved in a cooked game.
+  - `SetStartOffset`/`SetEndOffset` move the cross-section sideways in world units after `SetStartScale`, so one 1 m
+    wide mesh, scaled and offset, makes a sidewalk beside a road. Tangents as long as each piece keep a Hermite piece
+    on the spline; a quarter circle of radius r needs tangents of 4·r·tan(θ/4) with θ = 90°.
+  - **A glTF written by hand** (no Blender) imports with Unreal = (gx, gz, gy) × 100 from glTF's own axes, the same as
+    a Blender GLB. That swap mirrors, so set each triangle's order against its wanted normal in glTF's space.
 - **Asset-registry class paths moved in UE 5.7:** `UserDefinedStruct` is `/Script/CoreUObject.UserDefinedStruct`, not
   `/Script/Engine`. An `ARFilter` on the old path silently finds nothing. `UserDefinedEnum` is still in
   `/Script/Engine`.
@@ -379,6 +410,15 @@ Seen on 5.6 (2026-10 to 2026-11):
 - **Object-type traces for the floor hit trigger volumes;** trace the Visibility channel, or WorldStatic only.
 - **A looping sound started with `PlaySoundAtLocation` can't be stopped;** keep the `UAudioComponent` from
   `SpawnSoundAtLocation` / `SpawnSoundAttached` and fade it out.
+- **A one-shot out of a listener's attenuation range doesn't start at all on that machine** (UE 5.8): in two-player
+  PIE the client far away never played the host's sound. To check what plays, `log LogAudio VeryVerbose` logs each
+  started sound ("New ActiveSound"); turn it on before starting PIE, or sounds started at BeginPlay (ambience) are
+  missed. With no PIE world, `execute_console_command(None, "log ...")` works.
+- **A box-shaped attenuation starts its sound even from far away** (the first range check is a loose sphere around the
+  box), at zero volume: one silent voice per box. Fine for a few ambience zones.
+- **Menus built in C++ get their sounds from the button style:** `FButtonStyle::SetHoveredSound` / `SetPressedSound`
+  with an `FSlateSound` made from a `USoundBase`; no widget Blueprint needed. Sounds referenced only from config
+  (`UDeveloperSettings`) need their folder in `DirectoriesToAlwaysCook` (see Packaging).
 - **A widget component screen whose border only gets `UBorder::SetBrushColor`** keeps old frames in its render target
   (ghost lines after a layout change): the default brush draws nothing. Give the border a real fill brush.
 - **Text set on a code-built widget before it is on screen is lost** (its Slate widgets don't exist yet). Call
