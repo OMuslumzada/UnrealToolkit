@@ -161,7 +161,8 @@ again after a toolkit update: a `.cpp`-only change can go in with `ue.py livecod
 
 - **UETKEditor:** offscreen renders (`ue.py render`), Blueprint graph editing (`bpedit`), reading material
   graphs and compile errors (`mat`), UMG widget trees (`ui`), import helpers (collision, LOD groups), and Data
-  Validation, map check and redirector fix-up results (`validate`). It turns on the engine's Data Validation plugin
+  Validation, map check and redirector fix-up results (`validate`), and landscapes from a raw heightmap
+  (`unreal.UETKLandscapeLibrary.create_landscape_from_r16`; reading, writing and exporting its heights: `get_`/`set_landscape_heights`, `export_landscape_heightmap`; `docs/spawning.md`, "Landscapes"). It turns on the engine's Data Validation plugin
   (on by default anyway). It also holds the shared capture code (`FUETKCapture`, `FUETKContactSheet` in
   `UETKCapture.h`).
 - **UETKVfx:** Niagara (`ue.py vfx`). It needs UETKEditor, and `vfx install` brings it along.

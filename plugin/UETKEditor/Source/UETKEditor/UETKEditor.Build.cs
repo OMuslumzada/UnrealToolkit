@@ -22,6 +22,8 @@ public class UETKEditor : ModuleRules
 			"AssetTools",
 			"BlueprintGraph",
 			"DataValidation",
+			"Landscape",
+			"Foliage",
 			"Json",
 			"RenderCore",
 			"RHI",
