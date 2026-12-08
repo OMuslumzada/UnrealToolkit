@@ -23,7 +23,7 @@ Content        mat, input, import, ui (materials, Enhanced Input, importing, UMG
 Checks         validate (Data Validation, Blueprint compiles, broken references, redirectors, textures, map check;
                exit code 1 on errors, for commit hooks and CI)
 Settings       config get|set|unset|list (ini files resolved as the engine combines them; console variable
-               priorities; warns when a value won't take effect)
+               priorities; warns when a value won't take effect); tags list|add|rename|remove|usage (gameplay tags)
 """
 import argparse
 import json
@@ -933,6 +933,120 @@ def cmd_config(p, args):
     return 0
 
 
+def cmd_tags(p, args):
+    from uetk import procs, tags
+    names = list(args.names)
+    want = {"list": (0, 1), "add": (1, 1), "remove": (1, 1), "rename": (2, 2), "usage": (1, 1)}[args.action]
+    if not want[0] <= len(names) <= want[1]:
+        raise ToolkitError({"list": "`tags list` takes an optional PREFIX", "add": "`tags add` takes TAG",
+                            "remove": "`tags remove` takes TAG", "rename": "`tags rename` takes OLD NEW",
+                            "usage": "`tags usage` takes TAG"}[args.action])
+    running = bool(procs.editor_pids(p))
+
+    def editor(action, headless_ok=False, **kw):
+        code = tags.live_code(action, **kw)
+        if running:
+            resp = Bridge(p).call(code, timeout=300)
+        elif headless_ok:
+            print("No editor running: asking a headless editor ...", file=sys.stderr, flush=True)
+            resp = run_headless(p, code, timeout=1800)
+        else:
+            raise ToolkitError("this needs a running editor (`ue.py editor start`)")
+        if not resp["ok"]:
+            _print_response(resp, "errors")
+            raise ToolkitError("the editor couldn't answer; is the UETKEditor plugin built? (`ue.py plugins install`, "
+                               "then `ue.py build`)")
+        out = resp["result"]
+        if not out.get("ok"):
+            raise ToolkitError(out.get("error", "the editor refused"))
+        return out
+
+    def usage_lines(tag):
+        out = editor("usage", headless_ok=True, tag=tag)
+        return out["packages"]
+
+    if args.action == "list":
+        if args.live:
+            out = editor("list")
+            rows = [t for t in out["tags"] if not names or t["tag"].casefold() == names[0].casefold()
+                    or t["tag"].casefold().startswith(names[0].casefold() + ".")]
+            if args.json:
+                print(_dumps(rows))
+                return 0
+            for t in sorted(rows, key=lambda t: t["tag"].casefold()):
+                src = ", ".join(t["sources"]) if t["explicit"] else "(implicit: a parent)"
+                print(f"{t['tag']:48} {src}" + (f"  # {t['comment']}" if t["comment"] and t["explicit"] else ""))
+            print(f"{sum(1 for t in rows if t['explicit'])} tag(s) in the editor, parents included: {len(rows)}")
+            return 0
+        collected = tags.collect(p)
+        if args.json:
+            print(_dumps(collected))
+            return 0
+        print("\n".join(tags.format_list(p, collected, names[0] if names else None)))
+        return 0
+
+    if args.action == "usage":
+        packages = usage_lines(names[0])
+        if args.json:
+            print(_dumps(packages))
+            return 0
+        for package in packages:
+            print(package)
+        print(f"{len(packages)} package(s) reference {names[0]}")
+        return 0
+
+    if running:
+        if args.action == "add":
+            error = tags.name_error(names[0], tags.settings(p)["invalid_characters"])
+            if error:
+                raise ToolkitError(f"{names[0]!r}: {error}")
+            editor("add", tag=names[0], comment=args.comment or "", source=args.source or "")
+            print(f"added {names[0]} through the editor")
+        elif args.action == "rename":
+            editor("rename", old=names[0], new=names[1])
+            print(f"renamed {names[0]} to {names[1]} through the editor (with a redirect)")
+        else:
+            users = [] if args.no_check else usage_lines(names[0])
+            if users:
+                print("\n".join(users))
+                raise ToolkitError(f"{len(users)} package(s) still reference {names[0]}: change them first, or rename "
+                                   "the tag instead (a redirect keeps them working)")
+            editor("remove", tag=names[0])
+            print(f"removed {names[0]} through the editor")
+    else:
+        if args.action == "add":
+            path = tags.add(p, names[0], args.comment or "", args.source)
+            print(f"{config_short(p, path)}: added {names[0]}")
+        elif args.action == "rename":
+            for old, new, path in tags.rename(p, names[0], names[1]):
+                print(f"{config_short(p, path)}: {old} -> {new}, with a redirect")
+        else:
+            if not args.no_check:
+                users = usage_lines(names[0])
+                if users:
+                    print("\n".join(users))
+                    raise ToolkitError(f"{len(users)} package(s) still reference {names[0]}: change them first, "
+                                       "rename the tag instead (a redirect keeps them working), or pass --no-check")
+            for path, count in tags.remove(p, names[0]):
+                print(f"{config_short(p, path)}: removed {count} line(s) for {names[0]}")
+    info = tags.collect(p)["tags"]
+    for tag in names[-1:] if args.action != "remove" else []:
+        hit = next((t for t in info if t.casefold() == tag.casefold()), None)
+        if hit:
+            print(f"  {hit}: " + (tags.where(p, info[hit]) if info[hit]["explicit"]
+                                  else "exists implicitly, as the parent of the renamed tags"))
+    if args.action == "remove":
+        hit = next((t for t in info if t.casefold() == names[0].casefold()), None)
+        if hit and not info[hit]["explicit"]:
+            print(f"  {hit} still exists implicitly, as the parent of other tags")
+    return 0
+
+
+def config_short(p, path):
+    from uetk import config
+    return config.short_path(p, path)
+
+
 def cmd_exec(p, args):
     code = f"ueh.console({args.command!r}, pie={args.pie})"
     return _print_response(Bridge(p).call(code, timeout=args.timeout), "all")
@@ -1453,6 +1567,20 @@ def build_parser():
                                                        "plugin)")
     s.add_argument("--json", action="store_true", help="get/list: data instead of text")
     s.set_defaults(fn=cmd_config)
+
+    s = sub.add_parser("tags", help="gameplay tags: list [PREFIX], add TAG, rename OLD NEW, remove TAG, usage TAG "
+                                    "(through the editor when it runs, else the ini files; uetk/tags.py)")
+    s.add_argument("action", choices=["list", "add", "rename", "remove", "usage"])
+    s.add_argument("names", nargs="*", help="list: a PREFIX; add/remove/usage: TAG; rename: OLD NEW")
+    s.add_argument("--comment", help="add: the tag's comment (DevComment)")
+    s.add_argument("--source", help="add: a tag file in Config/Tags (made if missing) instead of "
+                                    "DefaultGameplayTags.ini")
+    s.add_argument("--no-check", action="store_true", help="remove: skip the check for assets that reference the "
+                                                           "tag (headless when no editor runs)")
+    s.add_argument("--live", action="store_true", help="list: the running editor's tags, from every source (C++, "
+                                                       "tag tables, plugins)")
+    s.add_argument("--json", action="store_true", help="list/usage: data instead of text")
+    s.set_defaults(fn=cmd_tags)
 
     s = sub.add_parser("exec", help="run a console command in the editor (or PIE with --pie)")
     s.add_argument("command")

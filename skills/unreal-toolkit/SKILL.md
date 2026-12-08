@@ -30,6 +30,7 @@ pipx), run from the project folder. Never click in the editor or send keystrokes
 - Checks: `ue.py validate` (exit code 1 on errors), `ue.py test` (automation tests, headless).
 - Settings: `ue.py config get|set|unset|list` instead of editing ini files by hand: it writes the right file and
   warns when a later file or a higher-priority console variable setting overrides the value.
+- Gameplay tags: `ue.py tags list|add|rename|remove|usage`; `remove` refuses while assets still reference the tag.
 - Performance: `ue.py perf run` (frame-time medians, A/B with `perf compare`); `ue.py trace run` (an Unreal
   Insights trace, summarized: the heaviest timers per thread and what ran in the slowest frames); `ue.py mem run`
   (a memory report: objects by class, GPU resources, textures, meshes).

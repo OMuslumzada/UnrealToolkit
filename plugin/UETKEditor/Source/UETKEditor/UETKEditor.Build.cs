@@ -24,6 +24,7 @@ public class UETKEditor : ModuleRules
 			"DataValidation",
 			"Landscape",
 			"Foliage",
+			"GameplayTags",
 			"Json",
 			"RenderCore",
 			"RHI",
@@ -33,5 +34,8 @@ public class UETKEditor : ModuleRules
 			"UMGEditor",
 			"UnrealEd",
 		});
+
+		// Reached through its interface at run time (UETKTagsLibrary), so no link dependency on an editor module.
+		PrivateIncludePathModuleNames.Add("GameplayTagsEditor");
 	}
 }

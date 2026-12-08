@@ -32,7 +32,7 @@ Content        mat, input, import, ui (materials, Enhanced Input, importing, UMG
 Checks         validate (Data Validation, Blueprint compiles, broken references, redirectors, textures, map check;
                exit code 1 on errors, for commit hooks and CI)
 Settings       config get|set|unset|list (ini files resolved as the engine combines them; console variable
-               priorities; warns when a value won't take effect)
+               priorities; warns when a value won't take effect); tags list|add|rename|remove|usage (gameplay tags)
 ```
 
 ## Options for every command
@@ -75,6 +75,7 @@ ue.py [--version] [--project PROJECT] [--instance INSTANCE] COMMAND ...
 - [`ui`](#ui): UMG in the running game (PIE or --instance): the widgets on screen, click, type, set values, read text, wait for a widget; and Widget Blueprints from a spec (editor/ui.py)
 - [`validate`](#validate): check the project: Data Validation, Blueprint compile errors, broken references, redirectors, texture sizes, map check (also unused assets and naming, opt-in); exit code 1 on errors (editor/validate.py)
 - [`config`](#config): project settings in the ini files, resolved the way the engine combines them: get, set, unset, list (uetk/config.py)
+- [`tags`](#tags): gameplay tags: list [PREFIX], add TAG, rename OLD NEW, remove TAG, usage TAG (through the editor when it runs, else the ini files; uetk/tags.py)
 - [`exec`](#exec): run a console command in the editor (or PIE with --pie)
 - [`wait`](#wait): block until a Python condition is true in the editor, or N s of game time pass
 - [`snapshot`](#snapshot): copy files/folders away and put them back exactly (save games, configs)
@@ -576,6 +577,24 @@ ue.py config {get,set,unset,list} [names ...] [--type TYPE] [--platform PLATFORM
 | `--game` | get/list: resolve as a game does (Saved/Config/Windows), not as the editor (Saved/Config/WindowsEditor) |
 | `--live` | get: also ask the running editor (needs the UETKEditor plugin) |
 | `--json` | get/list: data instead of text |
+
+### tags
+
+gameplay tags: list [PREFIX], add TAG, rename OLD NEW, remove TAG, usage TAG (through the editor when it runs, else the ini files; uetk/tags.py)
+
+```text
+ue.py tags {list,add,rename,remove,usage} [names ...] [--comment COMMENT] [--source SOURCE] [--no-check] [--live] [--json]
+```
+
+| Argument | Description |
+|---|---|
+| `action` | One of: `list`, `add`, `rename`, `remove`, `usage`. |
+| `names` | list: a PREFIX; add/remove/usage: TAG; rename: OLD NEW |
+| `--comment` COMMENT | add: the tag's comment (DevComment) |
+| `--source` SOURCE | add: a tag file in Config/Tags (made if missing) instead of DefaultGameplayTags.ini |
+| `--no-check` | remove: skip the check for assets that reference the tag (headless when no editor runs) |
+| `--live` | list: the running editor's tags, from every source (C++, tag tables, plugins) |
+| `--json` | list/usage: data instead of text |
 
 ### exec
 

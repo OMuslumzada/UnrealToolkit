@@ -9,7 +9,7 @@ holds small tasks that don't (tests of the engine-free code, CI, packaging, docs
 The open ones each have an issue: comment there to take one, so nobody else starts it
 ([CONTRIBUTING.md](CONTRIBUTING.md#finding-something-to-work-on)).
 
-**Next up.** With Unreal Engine: gameplay tags (section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
+**Next up.** With Unreal Engine: packaged builds (`ue.py package --run`, section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
 
 **How new features should work** (the same way `vfx` and `bpedit` already do):
 - An `editor/` Python helper, plus a `ue.py` command when it's useful from the shell.
@@ -142,8 +142,10 @@ editing array lines (`+Key=`) through the command.
   renderer settings outrank scalability) and when it needs an editor restart.
 - Reads the effective value from a running editor.
 
-### [ ] Gameplay tags
-- Add, rename and remove tags (ini or tag tables); list where a tag is used.
+### [x] Gameplay tags
+Done 2026-12-09: `ue.py tags list|add|rename|remove|usage` / `uetk/tags.py`, `UETKTagsLibrary`
+([docs/tags.md](docs/tags.md)), checked on 5.8.3. Still open: 5.6 and 5.7; editing tag tables (DataTable assets)
+and restricted tag files; moving tags between sources.
 
 ### [ ] Packaged builds: `ue.py package --run`
 A packaged game has no Python, so the bridge can't reach it.

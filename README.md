@@ -83,6 +83,7 @@ with the editor's rights (your files, network, project). It's meant for your own
 | Import meshes, animations, textures and sounds (folders too) with presets; reimport what changed | `ue.py import D:/Art --to /Game/Art`, `import --status /Game/Art`, `import --reimport /Game/Art` ([Importing](docs/importing.md)) |
 | Check the project before a commit or in CI (exit code 1 on errors) | `ue.py validate [/Game/Folder]`, `--checks all`, `--json`, `--fix-redirectors` ([Validating the project](docs/validation.md)) |
 | Project settings and console variables in the ini files: where a value comes from, set it in the right file, and why it won't apply | `ue.py config get r.Lumen.HardwareRayTracing`, `config set /Script/EngineSettings.GameMapsSettings GameDefaultMap /Game/M.M`, `config list /Script/Engine.RendererSettings`, `--live` ([Project settings](docs/config.md)) |
+| Gameplay tags: list with their sources, add, rename (with redirects), remove, find the assets that use one | `ue.py tags list`, `tags add Weapon.Rifle --comment "long gun"`, `tags rename Weapon.Rifle Weapon.Carbine`, `tags usage Weapon.Carbine`, `tags remove ...` ([Gameplay tags](docs/tags.md)) |
 | Hung editor | `ue.py kill` (loses unsaved work; check `ueh.dirty()` first) |
 | Bridge in self-launched editors | `ue.py bridge install` / `uninstall` (per-user `UE_PYTHONPATH`) |
 
@@ -144,6 +145,7 @@ One page per feature, each ending with what it was checked on and what tripped u
 - [Importing](docs/importing.md)
 - [Validating the project](docs/validation.md)
 - [Project settings](docs/config.md)
+- [Gameplay tags](docs/tags.md)
 - [VFX (Niagara)](docs/vfx.md)
 - [Multiplayer sessions](docs/multiplayer.md)
 - [Performance runs](docs/performance.md)

@@ -160,6 +160,14 @@ def plan(r):
         expect=(r"= 1\s+from Engine \[SystemSettings\] \(SystemSettingsIni\)",))
     add(s, "config unset", ["config", "unset", "r.SelfTest.Config"], expect=(r"removed 1 line",),
         check=_config_clean)
+    add(s, "tags add", ["tags", "add", "SelfTest.Tag.A", "--comment", "selftest"],
+        expect=(r"Config/DefaultGameplayTags\.ini: added SelfTest\.Tag\.A",))
+    add(s, "tags list", ["tags", "list", "SelfTest"],
+        expect=(r"SelfTest\.Tag\.A\s+Config/DefaultGameplayTags\.ini:\d+\s+# selftest", r"\(implicit: a parent\)"))
+    add(s, "tags rename", ["tags", "rename", "SelfTest.Tag.A", "SelfTest.Tag.B"],
+        expect=(r"SelfTest\.Tag\.A -> SelfTest\.Tag\.B, with a redirect",))
+    add(s, "tags remove", ["tags", "remove", "SelfTest.Tag.B", "--no-check"], expect=(r"removed 2 line",),
+        check=_tags_clean)
     add(s, "plugins install", ["plugins", "install"])
     add(s, "plugins status", ["plugins", "status"], expect=(r"^UETKEditor\s+(installed|built)", r"^UETKVfx\s+"))
     add(s, "genproject", ["genproject"], timeout=900)
@@ -290,6 +298,28 @@ cube.get_actor_label()
         expect=(r"warning: the running editor read its ini files when it started",))
     add(s, "config unset (editor running)", ["config", "unset", "r.SelfTest.Config"], expect=(r"removed 1 line",),
         check=_config_clean)
+
+    add(s, "tags add (editor)", ["tags", "add", "SelfTest.Live", "--comment", "live"],
+        expect=(r"added SelfTest\.Live through the editor",))
+    add(s, "tags list --live", ["tags", "list", "SelfTest", "--live"],
+        expect=(r"^SelfTest\.Live\s+DefaultGameplayTags\.ini\s+# live",))
+    add(s, "a Blueprint that uses the tag", py(f"""
+factory = unreal.BlueprintFactory()
+factory.set_editor_property('parent_class', unreal.Actor)
+bp = unreal.AssetToolsHelpers.get_asset_tools().create_asset('BP_TagUser', {ROOT!r}, unreal.Blueprint, factory)
+bpedit.add_variable(bp, 'UsedTag', 'struct:GameplayTag', '(TagName="SelfTest.Live")')
+bpedit.compile(bp)
+unreal.EditorAssetLibrary.save_loaded_asset(bp, False)
+unreal.get_default_object(bp.generated_class()).get_editor_property('UsedTag').export_text()
+""", "tag_user"), expect=(r"SelfTest\.Live",))
+    add(s, "tags usage", ["tags", "usage", "SelfTest.Live"],
+        expect=(rf"^{re.escape(ROOT)}/BP_TagUser$", r"^1 package\(s\) reference"))
+    add(s, "tags remove (referenced)", ["tags", "remove", "SelfTest.Live"], code=2,
+        expect=(r"still reference SelfTest\.Live",))
+    add(s, "delete the Blueprint", py(f"unreal.EditorAssetLibrary.delete_asset('{ROOT}/BP_TagUser')", "tag_user_delete"),
+        expect=(r"true",))
+    add(s, "tags remove (editor)", ["tags", "remove", "SelfTest.Live"],
+        expect=(r"removed SelfTest\.Live through the editor",), check=_tags_clean)
 
     add(s, "validate", ["validate", ROOT], expect=(r"^ok: 0 error",))
     add(s, "make a redirector", py(f"""
@@ -458,6 +488,12 @@ def _snapshot_restored(r):
         return "added.txt is still there after the restore"
     kept = (state / "kept.txt").read_text(encoding="utf-8") if (state / "kept.txt").exists() else None
     return None if kept == "original\n" else f"kept.txt holds {kept!r} after the restore, not 'original'"
+
+
+def _tags_clean(r):
+    ini = r.project / "Config/DefaultGameplayTags.ini"
+    text = ini.read_text(encoding="utf-8", errors="replace") if ini.exists() else ""
+    return "a SelfTest tag or redirect is still in DefaultGameplayTags.ini" if "SelfTest." in text else None
 
 
 def _config_clean(r):

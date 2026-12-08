@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "UnrealToolkit Editor",
-	"Description": "Editor-only helpers for UnrealToolkit (ue.py) where Python can't reach: offscreen renders of level views, actors, assets and UMG widgets to PNG, Blueprint graph editing, reading material graphs and compile errors, and validation results.",
+	"Description": "Editor-only helpers for UnrealToolkit (ue.py) where Python can't reach: offscreen renders of level views, actors, assets and UMG widgets to PNG, Blueprint graph editing, reading material graphs and compile errors, validation results, the editor's config and console variables, and gameplay tags.",
 	"Category": "Editor",
 	"CreatedBy": "UnrealToolkit",
 	"CanContainContent": false,
@@ -20,6 +20,10 @@
 	"Plugins": [
 		{
 			"Name": "DataValidation",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayTagsEditor",
 			"Enabled": true
 		}
 	]
