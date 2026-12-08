@@ -18,6 +18,15 @@ the background or minimized, don't move the viewport camera, and don't change th
   Multi-view renders share one exposure so frames compare. `--exposure N` fixes it instead.
 - **Before it renders, it waits for** pending loads, texture streaming, mesh and texture builds, and the shaders the
   editor compiles on demand. A `warning` in the result means something was still compiling; render again.
+- **Negative numbers in `--at`, `--look` or `--rot`** need the `=` form (`--rot=-90,-90,0`); with a space, argparse
+  reads `-90,...` as an option and stops.
+- **A top-down map of a level:** `render view --at=0,0,300000 --rot=-90,-90,0 --fov F` looks straight down with north
+  (-Y) up and east (+X) right; from 3 km a narrow FOV is close to orthographic (a 15 m building leans under a pixel at
+  the edges). The picture then shows `2 x height x tan(F/2)` across, and that over its aspect top to bottom. Hide the
+  cloud layer, height fog and any sky sphere for it (clouds sit between the camera and the ground), and put them back
+  without saving.
+- **Canvas render targets the game redraws** (a screen drawn in code) showed an old frame in `render pie`; a window
+  capture (`ue.py screenshot --all`, which includes PIE client windows) showed the live one.
 - **What tripped up the first version (2026-11-23):**
   - The preview scene's sky light captures its cubemap only when the world ticks. Untouched, shadow sides were
     black, so `USkyLightComponent::UpdateSkyCaptureContents(World)` runs first.

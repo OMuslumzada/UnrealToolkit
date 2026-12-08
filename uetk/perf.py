@@ -58,6 +58,8 @@ def parse_csv(path, skip_frames=5):
     last "EVENTS" row ([HasHeaderRowAtEnd] 1). So every row is a prefix of that final header, and parsing by the first
     row (or skipping rows of another length) loses most frames and every late column. The first few frames carry the
     start-up hitch and are dropped."""
+    # A boot capture (-csvCaptureFrames) writes rows longer than csv's 128 KB default field limit.
+    csv.field_size_limit(2**31 - 1)
     with open(path, newline="", encoding="utf-8", errors="replace") as f:
         rows = list(csv.reader(f))
     if not rows:

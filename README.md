@@ -198,6 +198,18 @@ again after a toolkit update: a `.cpp`-only change can go in with `ue.py livecod
   when C: is nearly full), "restore packages?" after a crash. `ue.py editor start` names it after about 45 s, when the
   log has stopped too; the toolkit never sends keys or clicks to answer it.
 - **Blueprint-only projects:** `ue.py editor start` fails with "No Editor target in Source/*.Target.cs". Launch `Engine/Binaries/Win64/UnrealEditor.exe <uproject> <map>` yourself, then `ue.py editor wait`. The bridge comes up if the per-user `UE_PYTHONPATH` is set.
+  Without the UETKEditor plugin there is no `ue.py render`. A Python `SceneCapture2D` is no substitute in a Lumen
+  project: its shadows came out black, while the viewport was fine (2026-12-03). Point the viewport with
+  `ueh.set_camera` and take `ue.py screenshot`s instead; they redraw when the editor window is in front.
+- **A Python reference to the open level crashes the next level switch.** Variables in the bridge's shared namespace
+  live on between `py` calls. One that holds an actor, a component, the world or its package (`world.get_outermost()`)
+  keeps the old world alive, and `load_level`/`new_level` then asserts "World Memory Leaks" (the log names
+  `FPyReferenceCollector`) and the editor exits. Keep level objects inside functions, or `del` them, before switching
+  (2026-12-03).
+- **A pack's thumbnails without an editor:** a `.uasset` saved by the editor embeds its Content Browser thumbnail as a
+  PNG. Cutting the bytes from `\x89PNG` to `IEND\xaeB\x60\x82` out of every file gives a contact sheet of a whole
+  pack in seconds (meshes and textures alike).
+- **Reimporting a skeletal mesh whose rest pose changed:** the skeleton keeps its old reference pose unless the FBX import names it (`FbxImportUI.skeleton = <existing skeleton>`) and sets `skeletal_mesh_import_data.update_skeleton_reference_pose = True`. Even then the importer only marks the skeleton dirty (`FbxSkeletalMeshImport.cpp`, `UpdateReferencePoseFromMesh`), so a headless run loses the change: save it with `EditorAssetLibrary.save_loaded_asset(skeleton, only_if_is_dirty=False)` after the import. Check with `AnimPoseExtensions.get_ref_bone_pose(get_reference_pose(skeleton), bone, WORLD)` (2026-11-29).
 - **Screenshots of a spot in the level:** `ueh.set_camera` moves the camera, but an unfocused editor doesn't redraw, so `ue.py screenshot` shows the old view. `editor_set_viewport_realtime(True)` also logs a handled ensure.
   Use `ue.py render view --at x,y,z --look x,y,z` instead ([Offscreen renders](docs/renders.md)); it meters dark interiors to mid-gray, so the temporary light and hand-set exposure the old recipe needed aren't.
 - **`ueh` defines its own `set()` helper,** which hides Python's built-in `set` inside `ueh.py`. Use a dict there.
