@@ -5,7 +5,7 @@ import re
 
 import unreal
 
-EAL = unreal.EditorAssetLibrary
+EAL = getattr(unreal, "EditorAssetLibrary", None)  # editor only: a -game process has no EditorScriptingUtilities
 
 
 class PropError(RuntimeError):
