@@ -2,7 +2,8 @@
 
 `perf run` measures PIE, inside the editor. A tour starts the game on its own (`UnrealEditor.exe <project> <map>
 -game`), so no editor shares the game thread or the GPU, and visits a list of views. In each it records the CSV
-profiler and the frame times, runs ProfileGPU once (the GPU passes) and takes a screenshot. The in-game half is
+profiler and the frame times, runs ProfileGPU a few times (the GPU passes, a median per pass) and takes a
+screenshot. The in-game half is
 editor/perf_tour.py; this module writes its spec, starts the game, waits for it and condenses what it left:
 
     Saved/UnrealToolkit/perf/<label>.tour/   spec.json, results.json, game.log, shots/<view>.png
@@ -13,6 +14,7 @@ Everything here except `run` works without the engine: the tests feed it a real 
 import json
 import re
 import shutil
+import statistics
 import subprocess
 import time
 from pathlib import Path
@@ -23,7 +25,9 @@ from .project import ToolkitError, toolkit_path
 MARKER = "UETK>>"
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 HITCH_MS = 1000.0 / 30.0
-DEFAULTS = {"warmup": 20.0, "settle": 4.0, "seconds": 6.0, "profile_wait": 3.0, "load_timeout": 180.0}
+# gpu_frames ProfileGPU captures per view, gpu_gap seconds apart (each dump must reach the log before the next).
+DEFAULTS = {"warmup": 20.0, "settle": 4.0, "seconds": 6.0, "profile_wait": 3.0, "load_timeout": 180.0,
+            "gpu_frames": 5.0, "gpu_gap": 1.0}
 NOTES = {
     "build": "a -game run of the editor binary (Development, with editor-only code loaded): not Shipping numbers",
     "compare": "compare only tours run back to back: the same machine drifted by ~1.5 ms a view within an hour "
@@ -112,6 +116,8 @@ def make_spec(label, views, execs=(), shots=True, **timing):
             raise ToolkitError(f"--exec {command!r}: the commands run through -ExecCmds, which splits at commas")
     spec = dict(DEFAULTS)
     spec.update({k: float(v) for k, v in timing.items() if v is not None})
+    if spec["gpu_frames"] < 1 or spec["gpu_frames"] != int(spec["gpu_frames"]):
+        raise ToolkitError(f"--gpu-frames {spec['gpu_frames']:g}: a whole number of ProfileGPU frames, 1 or more")
     spec.update({"label": label, "views": views, "exec": list(execs), "shots": bool(shots)})
     return spec
 
@@ -144,7 +150,7 @@ def run(project, label, views, map_path=None, res="1920x1080", execs=(), shots=T
     (folder / "spec.json").write_text(json.dumps(spec, indent=2), encoding="utf-8")
     log_path = folder / "game.log"
     args = cmdline(project, map_path, res, label, str(log_path).replace("\\", "/"), extra_args)
-    per_view = spec["settle"] + spec["seconds"] + spec["profile_wait"]
+    per_view = spec["settle"] + spec["seconds"] + (spec["gpu_frames"] - 1) * spec["gpu_gap"] + spec["profile_wait"]
     timeout = timeout or spec["load_timeout"] + spec["warmup"] + per_view * len(views) * 3 + 120
     say(f"tour {label}: {len(views)} view(s) of {map_path or 'the default map'} at {res}, about "
         f"{spec['warmup'] + per_view * len(views):.0f} s after the map loads (timeout {timeout:.0f} s)")
@@ -163,6 +169,7 @@ def run(project, label, views, map_path=None, res="1920x1080", execs=(), shots=T
     results = json.loads(results_path.read_text(encoding="utf-8"))
     notes = {"map": map_path, "res": res, "engine": project.engine_version, "exec": list(execs),
              "seconds": spec["seconds"], "settle": spec["settle"], "warmup": spec["warmup"],
+             "gpu_frames": int(spec["gpu_frames"]),
              "took_s": round(time.time() - started, 1)}
     summary = summarize(results, log_text, label, notes)
     summary["dir"] = str(folder)
@@ -247,12 +254,13 @@ def parse_profilegpu(lines):
 
 
 def split_by_view(log_text):
-    """{view: [log lines]}: each view's lines, from its ProfileGPU marker to the next marker."""
+    """{view: [[log lines], ...]}: one list per ProfileGPU capture of the view, from its marker to the next marker."""
     views, current = {}, None
     for line in log_text.splitlines():
         match = _VIEW_RE.search(line)
         if match:
-            current = views.setdefault(match.group(1), [])
+            current = []
+            views.setdefault(match.group(1), []).append(current)
             continue
         if MARKER in line:
             current = None
@@ -267,6 +275,42 @@ def graphics_queue(queues):
         if name.startswith("Graphics"):
             return name
     return max(queues, key=lambda n: queues[n]["frame_ms"] or 0.0) if queues else None
+
+
+def merge_captures(captures):
+    """One pass tree from several ProfileGPU frames of a view (each {"frame_ms", "passes"} of one queue): each pass's
+    exclusive and inclusive time is its median over the frames, 0 in a frame that didn't run it. Passes are matched by
+    their path with the numbers in it ignored (as in pass_deltas); one name twice under the same parent is summed. A
+    single frame varies by about a millisecond from pass to pass, the median of a few doesn't."""
+    keys, info, values = [], {}, {}
+    for capture in captures:
+        sums = {}
+        for p in capture["passes"]:
+            key = _NUMBER_RE.sub("#", p["path"])
+            exclusive, inclusive = sums.get(key, (0.0, 0.0))
+            sums[key] = (exclusive + p["exclusive_ms"], inclusive + p["inclusive_ms"])
+            if key not in info:
+                info[key] = p
+                keys.append(key)
+        for key, value in sums.items():
+            values.setdefault(key, []).append(value)
+    # Depth first, children in the order first seen, so a pass only one frame ran still sits under its parent.
+    children = {}
+    for key in keys:
+        parent = key.rpartition(" > ")[0]
+        children.setdefault(parent if parent in info else None, []).append(key)
+    passes, todo = [], list(reversed(children.get(None, [])))
+    while todo:
+        key = todo.pop()
+        runs = values[key] + [(0.0, 0.0)] * (len(captures) - len(values[key]))
+        p = info[key]
+        passes.append({"depth": p["depth"], "name": p["name"], "path": p["path"],
+                       "exclusive_ms": statistics.median(r[0] for r in runs),
+                       "inclusive_ms": statistics.median(r[1] for r in runs)})
+        todo.extend(reversed(children.get(key, [])))
+    frames = [c["frame_ms"] for c in captures if c["frame_ms"] is not None]
+    return {"frame_ms": statistics.median(frames) if frames else None, "frames_ms": frames, "passes": passes,
+            "captures": len(captures)}
 
 
 def summarize(results, log_text, label, notes=None):
@@ -285,11 +329,13 @@ def summarize(results, log_text, label, notes=None):
             frame_ms = perf.parse_csv(view["csv"]).get("FrameTime")
             if frame_ms:
                 entry["frame"] = frame_stats(frame_ms)
-        queues = parse_profilegpu(gpu_by_view.get(name, []))
-        queue = graphics_queue(queues)
+        captures = [q for q in (parse_profilegpu(lines) for lines in gpu_by_view.get(name, [])) if q]
+        queue = graphics_queue(captures[0]) if captures else None
         if queue:
-            entry["gpu"] = {"queue": queue, "frame_ms": queues[queue]["frame_ms"], "passes": queues[queue]["passes"],
-                            "other_queues": {n: q["frame_ms"] for n, q in queues.items() if n != queue}}
+            merged = merge_captures([c[queue] for c in captures if queue in c])
+            others = {n for c in captures for n in c if n != queue}
+            entry["gpu"] = dict(merged, queue=queue, other_queues={
+                n: statistics.median(c[n]["frame_ms"] or 0.0 for c in captures if n in c) for n in sorted(others)})
         summary["views"][name] = entry
     summary["frames"] = sum((v["frame"] or {}).get("frames", 0) for v in summary["views"].values())
     return summary
@@ -307,7 +353,7 @@ def _fmt(value, width=8, digits=2):
 
 
 def heaviest_passes(entry, count=8):
-    """The passes with the most exclusive time in one view's ProfileGPU frame."""
+    """The passes with the most exclusive time in one view's ProfileGPU frames (their medians)."""
     if not entry.get("gpu"):
         return []
     passes = [p for p in entry["gpu"]["passes"] if p["depth"] > 0]
@@ -333,7 +379,10 @@ def format_summary(summary, top=8):
         if not gpu:
             lines.append(f"  {name}: no ProfileGPU table found in the log")
             continue
-        lines.append(f"  {name}: GPU passes, most exclusive time ({gpu['queue']}, frame {_fmt(gpu['frame_ms'], 1)} ms)")
+        frames = gpu.get("captures", 1)
+        what = f"median of {frames} ProfileGPU frames" if frames > 1 else "one ProfileGPU frame"
+        lines.append(f"  {name}: GPU passes, most exclusive time ({gpu['queue']}, {what}, frame "
+                     f"{_fmt(gpu['frame_ms'], 1).strip()} ms)")
         for p in heaviest_passes(entry, top):
             lines.append(f"    {p['exclusive_ms']:7.3f}  {p['name'][:90]}")
     for error in summary.get("errors") or []:
@@ -369,7 +418,7 @@ def format_compare(a, b, top=5):
 
 
 def pass_deltas(va, vb, min_ms=0.02):
-    """[(path, ms in a, ms in b)] of the GPU passes in both ProfileGPU frames, largest change in exclusive time
+    """[(path, ms in a, ms in b)] of the GPU passes of two views (median ProfileGPU times), largest change in exclusive time
     first. Passes are matched by their path from the root, so the same name under two parents stays apart, with the
     numbers in it ignored: 'Frame 3746 (CsvFrame 411)' and 'CullTiles 14 lights' change from run to run."""
     if not (va.get("gpu") and vb.get("gpu")):

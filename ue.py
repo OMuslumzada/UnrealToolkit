@@ -397,7 +397,8 @@ def cmd_perf(p, args):
         label = (args.labels[0] if args.labels else None) or time.strftime("tour-%H%M%S")
         summary = tour.run(p, label, tour.load_views(args.views), map_path=args.map, res=args.res,
                            execs=args.exec or [], shots=not args.no_shots, extra_args=shlex.split(args.args or ""),
-                           timeout=args.timeout, warmup=args.warmup, settle=args.settle, seconds=args.seconds)
+                           timeout=args.timeout, warmup=args.warmup, settle=args.settle, seconds=args.seconds,
+                           gpu_frames=args.gpu_frames)
         path = perf.save(p, summary)
         print(tour.format_summary(summary))
         print(f"saved {path}; shots and the game's log in {summary['dir']}")
@@ -1349,6 +1350,8 @@ def build_parser():
                                    '"rotation": [pitch, yaw]}] (default: one view where the player starts)')
     s.add_argument("--res", default="1920x1080", help="tour: window size (default 1920x1080)")
     s.add_argument("--warmup", type=float, help="tour: seconds after the map loads before the first view (default 20)")
+    s.add_argument("--gpu-frames", type=int, help="tour: ProfileGPU frames per view, a second apart; each pass's "
+                                                    "time is its median over them (default 5)")
     s.add_argument("--no-shots", action="store_true", help="tour: no screenshot per view")
     s.add_argument("--args", help="tour: extra command-line arguments for the game, e.g. '-dx12 -NoSound'")
     s.add_argument("--timeout", type=float, help="tour: seconds before the game is stopped (default: from the views)")

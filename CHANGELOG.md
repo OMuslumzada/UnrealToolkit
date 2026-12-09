@@ -29,6 +29,9 @@
 - **Self-test:** `python scripts/selftest.py` makes a project from an engine template and runs every `ue.py` command
   against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
   files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.
+- `perf tour` takes 5 ProfileGPU frames per view (`--gpu-frames`, a second apart) and keeps each GPU pass's
+  median, so `perf compare`'s "passes that moved most" no longer lists the ~1 ms that lands on a different pass in
+  each single frame.
 - `ueh` imports in a `-game` process, which has no `EditorAssetLibrary`.
 - `perf.parse_csv` reads a packaged game's `-csvCaptureFrames` capture, whose rows pass csv's 128 KB field limit.
 - `bpdump` lists the components a Blueprint adds, and what each is attached to. The export now includes the

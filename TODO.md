@@ -128,8 +128,9 @@ screenshot; `perf compare` then gives per-view and per-pass deltas. The issue's 
 scripts on a UE 5.6 game and offered a pull request.
 - [x] Done 2026-11-29 on UE 5.6.1 ([docs](docs/performance.md#tours-a-standalone-game-view-by-view)), checked on
   UE 5.8.3 2026-12-08 (merged in #32).
-- [ ] Untried: 5.7, a packaged game (`-game` of the editor binary only). A pass tree from several ProfileGPU frames
-  per view: one frame's pass times jump by about a millisecond between runs.
+- [x] A pass tree from several ProfileGPU frames per view (`--gpu-frames`, default 5, each pass's median): one
+  frame's pass times jumped by about a millisecond between runs.
+- [ ] Untried: 5.7, a packaged game (`-game` of the editor binary only).
 
 ### [x] Project settings: `ue.py config get|set|list`
 Done 2026-12-09: `ue.py config get|set|unset|list` / `uetk/config.py`, `UETKConfigLibrary` for `--live`

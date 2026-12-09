@@ -290,7 +290,7 @@ ue.py net {start,status,stop,logs,run} [script] [--map MAP] [--clients CLIENTS] 
 frame times from the CSV profiler: run [LABEL] (the running game: PIE or --instance), tour [LABEL] (a standalone game visits views: CSV, ProfileGPU and a screenshot each), compare A B, list
 
 ```text
-ue.py perf {run,tour,compare,list} [labels ...] [--seconds SECONDS] [--settle SETTLE] [--exec EXEC] [--stats STATS [STATS ...]] [--map MAP] [--views VIEWS] [--res RES] [--warmup WARMUP] [--no-shots] [--args ARGS] [--timeout TIMEOUT]
+ue.py perf {run,tour,compare,list} [labels ...] [--seconds SECONDS] [--settle SETTLE] [--exec EXEC] [--stats STATS [STATS ...]] [--map MAP] [--views VIEWS] [--res RES] [--warmup WARMUP] [--gpu-frames GPU_FRAMES] [--no-shots] [--args ARGS] [--timeout TIMEOUT]
 ```
 
 | Argument | Description |
@@ -305,6 +305,7 @@ ue.py perf {run,tour,compare,list} [labels ...] [--seconds SECONDS] [--settle SE
 | `--views` VIEWS | tour: a JSON file of views, [{"name": "hall", "location": [x, y, z or null], "rotation": [pitch, yaw]}] (default: one view where the player starts) |
 | `--res` RES | tour: window size (default 1920x1080) |
 | `--warmup` WARMUP | tour: seconds after the map loads before the first view (default 20) |
+| `--gpu-frames` GPU_FRAMES | tour: ProfileGPU frames per view, a second apart; each pass's time is its median over them (default 5) |
 | `--no-shots` | tour: no screenshot per view |
 | `--args` ARGS | tour: extra command-line arguments for the game, e.g. '-dx12 -NoSound' |
 | `--timeout` TIMEOUT | tour: seconds before the game is stopped (default: from the views) |

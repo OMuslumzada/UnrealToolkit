@@ -43,7 +43,8 @@ views. In each view it:
 
 1. moves the player's pawn there and turns the view (or leaves it where the game started it);
 2. waits `--settle` seconds (4), then records the CSV profiler and the frame times for `--seconds` (6);
-3. runs `ProfileGPU` once and reads the pass tree of the graphics queue out of the game's log;
+3. runs `ProfileGPU` `--gpu-frames` times (5), a second apart, reads the pass tree of the graphics queue out of the
+   game's log for each, and keeps each pass's median;
 4. takes a screenshot (`HighResShot`), so you can see what was measured.
 
 Before the first view it waits `--warmup` seconds (20) after the map loads, for streaming and shader compiles, then
@@ -129,11 +130,17 @@ frame.
 - **ProfileGPU opens a window.** Outside the editor, `ProfileGPU` opens the GPU Visualizer as a Slate window, which
   then draws every frame: the template's second view measured 8.93 ms instead of 5.84, with a "SlateUI Title = ...
   Visualizer" pass in its tree. The tour sets `r.ProfileGPU.ShowUI 0`.
-- **ProfileGPU is one frame.** The pass tree is a single frame, so a pass that varies (a capture every few frames, a
-  cache update) can look heavier or lighter than it is; the CSV medians cover all the frames of the view. On UE 5.8
-  (an RTX laptop GPU, 2026-12-08) about 1.25 ms landed on a different pass in each run (`ClearBuffer(...)` 1.26 ms
-  in one run and 0.003 ms in the next, `CloudView` 0 then 1.45 ms) while the GPU medians moved under 2%. A pass delta
-  of that size in `perf compare` is noise until the next run shows it again.
+- **ProfileGPU is one frame.** A single frame's pass tree makes a pass that varies (a capture every few frames, a
+  cache update) look heavier or lighter than it is. On UE 5.8 (an RTX laptop GPU, 2026-12-08) about 1.25 ms landed on
+  a different pass in each run (`ClearBuffer(...)` 1.26 ms in one run and 0.003 ms in the next, `CloudView` 0 then
+  1.45 ms) while the GPU medians moved under 2%, so `perf compare`'s "passes that moved most" were mostly that. The
+  tour now takes `--gpu-frames` ProfileGPU frames (5) a second apart and keeps each pass's median (0 in a frame that
+  didn't run it): a pass that ran in one frame of five drops out, one that ran in most stays. The frames are a second
+  apart because each dump has to reach the log before the next marker. `--gpu-frames 1` gives the single frame. On UE 5.6.1
+  (First Person template, two views, two tours back to back, 2026-12-09) the passes' total change between the tours
+  was 1.65-2.79 ms in the `start` view for single frames and 0.85 ms for the medians of five; in `back`, 0.79-1.58 ms
+  and 0.76 ms. `VolumetricCloud` still moved 0.3-0.5 ms in the medians: the cloud pass itself varies from frame to
+  frame there.
 - **The tour's own Python runs every frame.** It is a Slate post-tick callback, so its time is counted in the game
   thread (`Slate::Tick` in a trace). Finding the player controller with `unreal.ObjectIterator` every frame cost 4.45
   ms of game thread per frame on UE 5.8, and the summary's game thread read 7.6 ms where the game's own was 3.5. The

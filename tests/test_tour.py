@@ -124,7 +124,7 @@ class ProfileGpuTest(unittest.TestCase):
         self.assertEqual(sorted(self.by_view), ["back", "start"])
 
     def test_tree(self):
-        queues = tour.parse_profilegpu(self.by_view["start"])
+        queues = tour.parse_profilegpu(self.by_view["start"][0])
         queue = tour.graphics_queue(queues)
         self.assertTrue(queue.startswith("Graphics"), queues.keys())
         graphics = queues[queue]
@@ -143,8 +143,67 @@ class ProfileGpuTest(unittest.TestCase):
         self.assertTrue(any(p["name"] == "Scene" for p in passes))
 
     def test_empty_queues_are_left_out(self):
-        for name, queue in tour.parse_profilegpu(self.by_view["start"]).items():
+        for name, queue in tour.parse_profilegpu(self.by_view["start"][0]).items():
             self.assertTrue(queue["passes"], name)
+
+    def test_each_marker_is_a_capture(self):
+        # The fixture's log has one ProfileGPU per view (an older tour); the same dump three times makes three.
+        start = "\n".join(self.by_view["start"][0])
+        log = "\n".join("[0]LogPython: UETK>> ProfileGPU view=start capture=%d\n%s" % (n, start) for n in (1, 2, 3))
+        captures = tour.split_by_view(log)["start"]
+        self.assertEqual(len(captures), 3)
+        self.assertEqual(captures[0], captures[2])
+
+
+def capture(frame_ms, *passes):
+    """A queue of one ProfileGPU frame from (path, exclusive ms) pairs, in tree order."""
+    out = []
+    for path, exclusive in passes:
+        names = path.split(" > ")
+        out.append({"depth": len(names) - 1, "name": names[-1], "path": path, "exclusive_ms": exclusive,
+                    "inclusive_ms": exclusive})
+    return {"frame_ms": frame_ms, "passes": out}
+
+
+class MergeCapturesTest(unittest.TestCase):
+    def test_median_per_pass(self):
+        merged = tour.merge_captures([
+            capture(5.0, ("<root>", 0.1), ("<root> > Frame 10 > Scene", 3.0), ("<root> > Frame 10 > ClearBuffer", 1.26)),
+            capture(6.0, ("<root>", 0.1), ("<root> > Frame 11 > Scene", 3.2), ("<root> > Frame 11 > ClearBuffer", 0.003)),
+            capture(5.5, ("<root>", 0.1), ("<root> > Frame 12 > Scene", 2.9), ("<root> > Frame 12 > ClearBuffer", 0.004)),
+        ])
+        self.assertEqual(merged["captures"], 3)
+        self.assertEqual(merged["frame_ms"], 5.5)
+        self.assertEqual(merged["frames_ms"], [5.0, 6.0, 5.5])
+        by_name = {p["name"]: p["exclusive_ms"] for p in merged["passes"]}
+        self.assertEqual(by_name, {"<root>": 0.1, "Scene": 3.0, "ClearBuffer": 0.004})
+        self.assertEqual(merged["passes"][1]["path"], "<root> > Frame 10 > Scene")  # named as first seen
+
+    def test_a_pass_one_frame_missed_counts_zero_there_and_stays_under_its_parent(self):
+        merged = tour.merge_captures([
+            capture(5.0, ("<root>", 0.1), ("<root> > Scene", 1.0), ("<root> > Scene > Base", 2.0),
+                    ("<root> > Post", 0.5)),
+            capture(5.0, ("<root>", 0.1), ("<root> > Scene", 1.0), ("<root> > Scene > Base", 2.0),
+                    ("<root> > Scene > CloudView", 1.45), ("<root> > Post", 0.5)),
+            capture(5.0, ("<root>", 0.1), ("<root> > Scene", 1.0), ("<root> > Scene > Base", 2.0),
+                    ("<root> > Post", 0.5)),
+        ])
+        self.assertEqual([p["path"] for p in merged["passes"]],
+                         ["<root>", "<root> > Scene", "<root> > Scene > Base", "<root> > Scene > CloudView",
+                          "<root> > Post"])
+        self.assertEqual(merged["passes"][3]["exclusive_ms"], 0.0)
+
+    def test_one_name_twice_under_a_parent_is_summed(self):
+        merged = tour.merge_captures([capture(1.0, ("<root>", 0.0), ("<root> > Copy", 0.2), ("<root> > Copy", 0.3))])
+        self.assertEqual([(p["name"], p["exclusive_ms"]) for p in merged["passes"]], [("<root>", 0.0), ("Copy", 0.5)])
+
+    def test_one_capture_is_that_capture(self):
+        queues = tour.parse_profilegpu(tour.split_by_view(fixture_log())["start"][0])
+        graphics = queues[tour.graphics_queue(queues)]
+        merged = tour.merge_captures([graphics])
+        self.assertEqual(merged["frame_ms"], graphics["frame_ms"])
+        self.assertAlmostEqual(sum(p["exclusive_ms"] for p in merged["passes"]),
+                               sum(p["exclusive_ms"] for p in graphics["passes"]), places=6)
 
 
 class SummaryTest(unittest.TestCase):
@@ -158,6 +217,7 @@ class SummaryTest(unittest.TestCase):
         start = summary["views"]["start"]
         self.assertGreater(start["frame"]["frames"], 10)
         self.assertTrue(start["gpu"]["queue"].startswith("Graphics"))
+        self.assertEqual(start["gpu"]["captures"], 1)
         self.assertEqual(summary["frames"], sum(v["frame"]["frames"] for v in summary["views"].values()))
         self.assertIn("not Shipping", summary["notes"]["build"])
         text = tour.format_summary(summary)

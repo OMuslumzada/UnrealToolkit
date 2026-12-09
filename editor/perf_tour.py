@@ -8,8 +8,9 @@ post-tick callback:
 2. runs SETUP (no v-sync or frame cap, GPU stats in the CSV, no GPU Visualizer window), then the spec's `exec`
    commands;
 3. per view: moves the pawn there (or leaves it where it started), waits `settle` seconds, records the CSV profiler
-   for `seconds` (the Slate tick's frame times too, a fallback), writes a `UETK>> ProfileGPU view=<name>` marker to
-   the log and runs ProfileGPU, takes a screenshot (HighResShot) and waits `profile_wait` seconds;
+   for `seconds` (the Slate tick's frame times too, a fallback), then `gpu_frames` times, `gpu_gap` seconds apart,
+   writes a `UETK>> ProfileGPU view=<name> capture=<n>` marker to the log and runs ProfileGPU; takes a screenshot
+   (HighResShot) a second after the last one and waits `profile_wait` seconds;
 4. writes results.json next to the spec and quits.
 
 It only measures and writes files: uetk/tour.py reads the CSVs and the ProfileGPU tables out of the log afterwards.
@@ -105,6 +106,7 @@ class Tour:
         self.frames = []
         self.csv_before = set()
         self.shot_taken = False
+        self.captures = 0
         self.results = {"label": LABEL, "views": {}, "errors": []}
         self.handle = None
         self.world = self.pc = None
@@ -179,17 +181,24 @@ class Tour:
             console(world, pc, "CsvProfile Stop")
             result = self.results["views"][view["name"]]
             result["frame_ms"] = [round(ms, 3) for ms in self.frames]
-            log("ProfileGPU view=%s" % view["name"])
-            console(world, pc, "ProfileGPU")
+            self.captures = 0
             self.shot_taken = False
             self.next_phase("profile")
         elif self.phase == "profile":
-            if spec["shots"] and not self.shot_taken and self.phase_t >= 1.0:
+            # Several ProfileGPU frames, a gap apart so each dump reaches the log before the next marker: a single
+            # frame's passes vary by about a millisecond, uetk/tour.py takes each pass's median.
+            frames, gap = int(spec.get("gpu_frames", 1)), spec.get("gpu_gap", 1.0)
+            if self.captures < frames and self.phase_t >= self.captures * gap:
+                self.captures += 1
+                log("ProfileGPU view=%s capture=%d" % (view["name"], self.captures))
+                console(world, pc, "ProfileGPU")
+            last = (frames - 1) * gap
+            if spec["shots"] and not self.shot_taken and self.phase_t >= last + 1.0:
                 shot = os.path.join(TOUR_DIR, "shots", "%s.png" % view["name"]).replace("\\", "/")
                 console(world, pc, "HighResShot 1 filename=%s" % shot)
                 self.results["views"][view["name"]]["shot"] = shot
                 self.shot_taken = True
-            if self.phase_t < spec["profile_wait"]:
+            if self.captures < frames or self.phase_t < last + spec["profile_wait"]:
                 return
             new = sorted(csv_files() - self.csv_before, key=os.path.getmtime)
             self.results["views"][view["name"]]["csv"] = new[-1] if new else None
